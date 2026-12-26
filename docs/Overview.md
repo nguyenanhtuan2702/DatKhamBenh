@@ -58,6 +58,8 @@ Cho nên web này không chỉ có màn hình chọn ngày giờ. Nó phải lo 
 - Bác sĩ đăng nhập, xem lịch theo tuần/tháng, thiết lập giờ làm việc, chặn giờ nghỉ đột xuất, xem bệnh nhân trong ngày và đánh dấu lịch đã khám xong.
 - Admin/lễ tân CRUD bác sĩ, CRUD chuyên khoa, xem/lọc lịch hẹn, xác nhận hoặc hủy lịch hộ bệnh nhân và xem thống kê.
 
+Mình làm thêm hai thứ đề không yêu cầu: bệnh nhân được đăng nhập bằng Google, và đặt lịch nhanh không cần tài khoản (làm sau cùng, nếu còn thời gian).
+
 #### Thang điểm theo đề bài
 
 | Vai trò | Điểm |
@@ -106,6 +108,7 @@ Chỉ làm thêm khi có yêu cầu mới, hoặc còn dư thời gian và muố
 | Chủ phòng khám/Quản lý phòng khám | Stakeholder quản lý gián tiếp | Theo dõi năng suất và tình hình hoạt động của phòng khám | Quan tâm đến thống kê lịch hẹn, mức độ được đặt của bác sĩ; đề bài chưa xác định đây là một tài khoản riêng |
 | Người làm và vận hành web | Stakeholder kỹ thuật | Hệ thống hoạt động ổn định, bảo mật và dữ liệu nhất quán | Phát triển, triển khai, giám sát, bảo trì và hỗ trợ xử lý lỗi |
 | Dịch vụ/mô hình AI | Thành phần/dịch vụ bên ngoài, nếu dùng API AI | Nhận mô tả triệu chứng và trả về chuyên khoa gợi ý | Hỗ trợ gợi ý chuyên khoa; backend gọi API của một dịch vụ AI có sẵn |
+| Google | Dịch vụ bên ngoài | Xác nhận người đăng nhập đúng là chủ email | Bệnh nhân đăng nhập bằng tài khoản Google (OAuth2) |
 
 ### 3.2. Ranh giới quyền hạn theo vai trò
 
@@ -131,14 +134,14 @@ Phần này liệt kê các đối tượng chính để dễ hình dung hệ th
 
 | Đối tượng | Ý nghĩa nghiệp vụ | Thông tin chính dự kiến |
 |---|---|---|
-| Account | Tài khoản cho phép người dùng đăng nhập | Email/tên đăng nhập, mật khẩu đã mã hóa, vai trò, trạng thái tài khoản |
+| Account | Tài khoản cho phép người dùng đăng nhập | Email, mật khẩu đã băm (tài khoản Google thì không có), mã tài khoản Google, vai trò, trạng thái tài khoản, refresh token |
 | Patient Profile | Hồ sơ bệnh nhân | Họ tên, số điện thoại, ngày sinh và thông tin liên kết tài khoản |
 | Doctor Profile | Hồ sơ bác sĩ | Thông tin bác sĩ, chuyên khoa, kinh nghiệm, thông tin hiển thị và đánh giá tổng hợp |
 | Specialty | Chuyên khoa | Tên, mô tả, trạng thái hiển thị |
 | Working Schedule | Quy tắc/khung giờ làm việc của bác sĩ | Ngày trong tuần, giờ bắt đầu/kết thúc, thời lượng mỗi slot (ví dụ 30 phút) |
 | Blocked Time | Khoảng giờ bác sĩ chặn khi nghỉ đột xuất | Bác sĩ, ngày, giờ bắt đầu/kết thúc, lý do (tùy chọn) |
 | Availability Slot | Một khung giờ có thể được đặt | Bác sĩ, ngày, giờ bắt đầu/kết thúc, trạng thái còn trống/đã được đặt/bị chặn |
-| Appointment | Lịch hẹn giữa bệnh nhân và bác sĩ | Bệnh nhân, bác sĩ, thời gian khám, trạng thái, thời điểm tạo, lý do khác hẹn, dấu cần thu phí khám lại và thông tin xử lý |
+| Appointment | Lịch hẹn giữa bệnh nhân và bác sĩ | Bệnh nhân, bác sĩ, thời gian khám, trạng thái, thời điểm tạo, lý do khác hẹn, dấu cần thu phí khám lại và thông tin xử lý. Lịch đặt nhanh thì lưu họ tên, số điện thoại, mã đặt lịch thay cho tài khoản |
 | Review/Rating | Đánh giá sau khám | Bệnh nhân, bác sĩ, lịch hẹn liên quan, điểm đánh giá và bình luận |
 | Symptom Input | Nội dung triệu chứng bệnh nhân nhập | Văn bản mô tả triệu chứng; dữ liệu nhạy cảm nên không lưu vào database |
 | Specialty Recommendation | Kết quả gợi ý chuyên khoa | Chuyên khoa gợi ý, nội dung giải thích/phản hồi và disclaimer |
@@ -199,7 +202,7 @@ flowchart TD
 
 **Tính năng và chức năng:**
 
-`NV-01 → F-01 Quản lý tài khoản → Đăng ký / Đăng nhập / Đăng xuất`
+`NV-01 → F-01 Quản lý tài khoản → Đăng ký / Đăng nhập / Đăng nhập bằng Google / Đăng xuất`
 
 `NV-01 → F-02 Quản lý hồ sơ bệnh nhân → Xem hồ sơ / Cập nhật họ tên / Cập nhật số điện thoại / Cập nhật ngày sinh`
 
@@ -213,9 +216,19 @@ flowchart TD
 6. Vào hồ sơ để xem, sửa họ tên, số điện thoại, ngày sinh khi cần.
 7. Hệ thống lưu lại và hiện thông tin mới.
 
+**Đăng nhập bằng Google:**
+
+1. Bệnh nhân bấm “Đăng nhập bằng Google” và chọn tài khoản.
+2. Google trả về một token, backend kiểm tra token đó.
+3. Lần đầu thì tạo tài khoản bệnh nhân, lấy họ tên và email từ Google.
+4. Hệ thống cấp JWT như đăng nhập thường.
+5. Google không đưa số điện thoại và ngày sinh, nên phải điền thêm trước khi đặt lịch.
+
+Email đã đăng ký bằng mật khẩu thì không tự gộp, hệ thống báo đăng nhập bằng mật khẩu. Bác sĩ và Admin/Lễ tân không dùng cách này.
+
 **Kết quả:** Bệnh nhân đăng nhập được, hồ sơ có đủ thông tin đề yêu cầu.
 
-**Trường hợp lỗi:** sai thông tin đăng nhập; tài khoản đã có; hồ sơ thiếu hoặc nhập sai định dạng; hết phiên đăng nhập.
+**Trường hợp lỗi:** sai thông tin đăng nhập; tài khoản đã có; hồ sơ thiếu hoặc nhập sai định dạng; hết phiên đăng nhập; đăng nhập Google bị hủy hoặc lỗi.
 
 **Theo đề:** đăng ký/đăng nhập, xem và sửa hồ sơ gồm họ tên, số điện thoại, ngày sinh.
 
@@ -359,6 +372,8 @@ Ca trống hay không phải tính từ một nguồn dữ liệu duy nhất. Ca
 
 `NV-06 → F-09 Đặt lịch khám → Chọn bác sĩ → Chọn ngày → Chọn slot trống → Xem thông tin xác nhận → Xác nhận đặt lịch`
 
+`NV-06 → F-22 Đặt lịch nhanh (làm thêm) → Chọn ca trống → Nhập họ tên, số điện thoại → Nhận mã đặt lịch → Tra cứu / Hủy bằng mã`
+
 **Tiền điều kiện:**
 
 - Bệnh nhân đã đăng nhập.
@@ -392,6 +407,16 @@ Bước kiểm tra ca trống và bước tạo lịch phải đi liền một l
 Đặt xong là lịch ở trạng thái “đã xác nhận” luôn, ca đó bị khóa ngay lúc đó. Làm vậy được vì phòng khám chia ca cố định, bệnh nhân chỉ chọn được ca còn trống.
 
 Trong database, ràng buộc không trùng (bác sĩ, giờ bắt đầu) chỉ xét lịch còn giữ ca (chưa hủy, chưa khám sớm), nếu không thì ca đã trống sẽ không đặt lại được.
+
+**Đặt lịch nhanh (làm thêm nếu còn thời gian):**
+
+1. Người chưa đăng nhập chọn bác sĩ và ca còn trống.
+2. Nhập họ tên, số điện thoại.
+3. Hệ thống kiểm tra ca và số điện thoại, tạo lịch đã xác nhận.
+4. Hiện mã đặt lịch ngẫu nhiên để giữ lại.
+5. Muốn xem hoặc hủy thì nhập số điện thoại kèm mã. Thời hạn hủy vẫn là 2 tiếng.
+
+Mỗi số điện thoại chỉ giữ 1 lịch đặt nhanh sắp tới, mỗi ca vẫn 1 người. Nhập sai mã nhiều lần thì chặn tạm. Lịch đặt nhanh không gắn vào tài khoản và không đánh giá được. Số điện thoại không được xác minh nên vẫn có thể bị đặt ảo, lễ tân hủy tay.
 
 ---
 
@@ -589,7 +614,7 @@ Bảng này gom lại các tính năng ở trên. Có tính năng dùng cho nhi�
 
 | Mã tính năng | Tên tính năng | Nhóm sử dụng | Các chức năng chính | Nghiệp vụ liên quan |
 |---|---|---|---|---|
-| F-01 | Quản lý tài khoản | Bệnh nhân; các vai trò hệ thống | Đăng ký, đăng nhập, đăng xuất, xác thực vai trò | NV-01 |
+| F-01 | Quản lý tài khoản | Bệnh nhân; các vai trò hệ thống | Đăng ký, đăng nhập (mật khẩu hoặc Google), đăng xuất, xác thực vai trò | NV-01 |
 | F-02 | Quản lý hồ sơ bệnh nhân | Bệnh nhân | Xem/sửa họ tên, số điện thoại, ngày sinh | NV-01 |
 | F-03 | Khám phá bác sĩ | Bệnh nhân | Xem chuyên khoa, lọc bác sĩ, xem danh sách bác sĩ | NV-02 |
 | F-04 | Hồ sơ bác sĩ | Bệnh nhân | Xem chuyên khoa, kinh nghiệm, đánh giá | NV-02 |
@@ -610,6 +635,7 @@ Bảng này gom lại các tính năng ở trên. Có tính năng dùng cho nhi�
 | F-19 | Quản lý chuyên khoa | Admin/Lễ tân | CRUD chuyên khoa | NV-11 |
 | F-20 | Thống kê lịch hẹn | Admin/Lễ tân | Thống kê số lịch hẹn/ngày | NV-12 |
 | F-21 | Thống kê bác sĩ | Admin/Lễ tân | Tổng hợp, xác định bác sĩ được đặt nhiều nhất | NV-12 |
+| F-22 | Đặt lịch nhanh (làm thêm) | Người chưa đăng nhập | Đặt bằng họ tên và số điện thoại, tra cứu và hủy bằng mã | NV-06 |
 
 ### 7.1. Phân rã một cấp chức năng mẫu
 
@@ -648,12 +674,12 @@ Bảng này để dò lại xem nghiệp vụ nào cũng đã có chức năng t
 
 | Nghiệp vụ | Chuỗi tính năng | Chức năng/thao tác tiêu biểu | Đầu ra nghiệp vụ |
 |---|---|---|---|
-| NV-01 Quản lý tài khoản/hồ sơ | F-01 → F-02 | Đăng ký → Đăng nhập → Xem hồ sơ → Sửa họ tên/SĐT/ngày sinh | Tài khoản và hồ sơ bệnh nhân |
+| NV-01 Quản lý tài khoản/hồ sơ | F-01 → F-02 | Đăng ký → Đăng nhập (mật khẩu hoặc Google) → Xem hồ sơ → Sửa họ tên/SĐT/ngày sinh | Tài khoản và hồ sơ bệnh nhân |
 | NV-02 Tìm bác sĩ | F-03 → F-04 | Xem chuyên khoa → Lọc bác sĩ → Chọn bác sĩ → Xem kinh nghiệm/đánh giá | Bệnh nhân xác định được bác sĩ phù hợp |
 | NV-03 Gợi ý chuyên khoa AI | F-05 → F-03 → F-04 | Nhập triệu chứng → Nhận gợi ý → Đọc disclaimer → Chọn chuyên khoa → Xem bác sĩ | Bệnh nhân có hướng tìm bác sĩ để tham khảo |
 | NV-04 Thiết lập lịch bác sĩ | F-06 → F-07 | Cấu hình ngày/giờ/slot → Lưu lịch → Chặn giờ nghỉ | Nguồn giờ khám khả dụng của bác sĩ |
 | NV-05 Xem lịch trống | F-08 | Chọn bác sĩ → Chọn ngày → Xem calendar → Xem slot trống | Danh sách slot còn khả dụng |
-| NV-06 Đặt lịch khám | F-08 → F-09 | Chọn slot → Xem tóm tắt → Kiểm tra lại slot → Xác nhận | Lịch hẹn được tạo |
+| NV-06 Đặt lịch khám | F-08 → F-09 hoặc F-22 | Chọn slot → Xem tóm tắt → Kiểm tra lại slot → Xác nhận | Lịch hẹn được tạo |
 | NV-07 Theo dõi/hủy lịch | F-10 → F-11 | Xem lịch sắp tới/đã qua → Xem trạng thái → Kiểm tra hạn → Hủy lịch | Lịch hẹn được quản lý đúng trạng thái |
 | NV-08 Admin điều phối lịch | F-12 → F-13 | Xem toàn bộ lịch → Lọc → Chọn lịch → Xác nhận/hủy hộ | Dữ liệu lịch hẹn được nhân viên xử lý |
 | NV-09 Bác sĩ thực hiện lịch | F-14 → F-15 → F-16 | Xem lịch → Xem bệnh nhân trong ngày → Đánh dấu khám xong hoặc khác hẹn | Lịch hẹn được hoàn tất |
@@ -738,7 +764,7 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 
 | Mã | Quy tắc |
 |---|---|
-| BR-01 | Bệnh nhân cần đăng nhập để thực hiện các thao tác đặt và quản lý lịch cá nhân |
+| BR-01 | Bệnh nhân cần đăng nhập để thực hiện các thao tác đặt và quản lý lịch cá nhân, trừ đặt lịch nhanh |
 | BR-02 | Hồ sơ bệnh nhân tối thiểu cần các trường họ tên, số điện thoại, ngày sinh |
 | BR-03 | Bệnh nhân tìm bác sĩ thông qua chuyên khoa |
 | BR-04 | Hồ sơ bác sĩ cần cung cấp ít nhất thông tin kinh nghiệm và đánh giá để bệnh nhân tham khảo |
@@ -758,6 +784,8 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 | BR-18 | Chỉ bệnh nhân được tự đăng ký; tài khoản bác sĩ do Admin/Lễ tân tạo |
 | BR-19 | Lịch được tự động xác nhận khi đặt; slot bị khóa ngay và chỉ mở lại khi lịch bị hủy hoặc đã khám sớm hơn ngày hẹn |
 | BR-20 | Không đến đúng ngày hẹn thì chuyển “khác hẹn” và ghi lý do; khám khác ngày thì thu thêm phí tại quầy; không xét giờ |
+| BR-21 | Chỉ bệnh nhân được đăng nhập bằng Google; email đã đăng ký bằng mật khẩu thì vẫn đăng nhập bằng mật khẩu |
+| BR-22 | Đặt lịch nhanh chỉ cần họ tên, số điện thoại; xem và hủy phải có số điện thoại kèm mã đặt lịch; mỗi số chỉ giữ 1 lịch sắp tới |
 
 ---
 
@@ -775,6 +803,9 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 | AI trả về kết quả rỗng hoặc không phù hợp | Bệnh nhân hiểu sai hoặc không biết tìm đâu | Báo là chưa đủ thông tin để gợi ý, cho tự chọn chuyên khoa |
 | AI hoặc dịch vụ ngoài bị lỗi | Không gợi ý được | Vẫn tìm bác sĩ bình thường, chỉ báo lỗi nhẹ nhàng |
 | Thông tin liên hệ bệnh nhân bị truy cập sai quyền | Lộ dữ liệu cá nhân | API kiểm tra quyền, ai được xem mới cho xem |
+| Đăng nhập Google bằng email đã đăng ký mật khẩu | Ai đó đăng ký trước bằng email người khác rồi vẫn vào được tài khoản | Không tự gộp, báo đăng nhập bằng mật khẩu |
+| Đặt nhanh bằng số điện thoại bịa | Ca bị giữ mà không ai đến | Kiểm tra định dạng số, mỗi số 1 lịch sắp tới, lễ tân hủy được |
+| Dò mã đặt lịch | Người lạ xem hoặc hủy lịch | Mã ngẫu nhiên, nhập sai nhiều lần thì chặn tạm |
 
 ---
 
@@ -784,7 +815,7 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 
 | Nhóm | Yêu cầu/định hướng |
 |---|---|
-| Bảo mật và phân quyền | Mật khẩu phải băm trước khi lưu; đăng nhập và quyền kiểm tra ở backend; không ai xem được dữ liệu ngoài quyền của mình |
+| Bảo mật và phân quyền | Mật khẩu phải băm trước khi lưu; đăng nhập và quyền kiểm tra ở backend, token của Google cũng vậy; không ai xem được dữ liệu ngoài quyền của mình |
 | Bảo vệ dữ liệu cá nhân | Họ tên, số điện thoại, ngày sinh, triệu chứng là dữ liệu riêng tư; chỉ lấy và hiện khi thật sự cần |
 | Toàn vẹn dữ liệu | Không đặt trùng ca; lịch hẹn và ca khám phải khớp nhau; sửa bác sĩ, chuyên khoa không làm đứt dữ liệu cũ |
 | Tính sẵn sàng | AI có lỗi thì tìm bác sĩ và đặt lịch vẫn chạy |
@@ -816,6 +847,8 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 | Q-12 | AI gọi API ngoài hay tự viết logic? Có lưu triệu chứng không? | Ảnh hưởng chi phí, bảo mật, deploy | Backend gọi API AI có sẵn (ví dụ Gemini hoặc Claude), key để trong .env; chỉ gửi triệu chứng và danh sách chuyên khoa, không lưu triệu chứng |
 | Q-13 | Bệnh nhân không đến hoặc đến khác ngày hẹn thì sao? | Ảnh hưởng thống kê và trạng thái lịch | Có trạng thái “khác hẹn”, chỉ xét ngày |
 | Q-14 | Bác sĩ nghỉ làm thì các lịch đã đặt sau đó xử lý sao? | Tránh lịch không có người khám | Xử lý hết lịch sắp tới rồi mới cho ngừng |
+| Q-15 | Đăng nhập bằng cách nào? | Ảnh hưởng bảo mật và database | Dùng JWT (access token ngắn hạn, refresh token lưu database), bệnh nhân có thêm đăng nhập Google |
+| Q-16 | Chưa có tài khoản thì đặt được không? | Ảnh hưởng database và bảo mật | Làm thêm đặt lịch nhanh, xem và hủy bằng mã; đăng ký, đăng nhập vẫn giữ theo đề |
 
 ---
 
@@ -829,7 +862,7 @@ Backend và frontend có thể chia module như bảng dưới. Đây là gợi 
 | Patient | Hồ sơ và hành trình bệnh nhân | F-02, F-08, F-09, F-10, F-11, F-17 |
 | Doctor | Hồ sơ và vận hành bác sĩ | F-04, F-06, F-07, F-14, F-15, F-16 |
 | Specialty | Danh mục chuyên khoa | F-03, F-19 |
-| Appointment | Vòng đời lịch hẹn | F-09, F-10, F-11, F-12, F-13, F-16 |
+| Appointment | Vòng đời lịch hẹn | F-09, F-10, F-11, F-12, F-13, F-16, F-22 |
 | Review | Đánh giá sau khám | F-17 |
 | AI Recommendation | Gợi ý chuyên khoa | F-05 |
 | Admin & Analytics | Quản trị và báo cáo | F-12, F-13, F-18, F-19, F-20, F-21 |
@@ -848,6 +881,7 @@ Nên làm phần dữ liệu trước rồi mới tới giao diện, theo thứ 
 4. **Vận hành khám:** Lịch bác sĩ, danh sách bệnh nhân trong ngày, đánh dấu đã khám xong.
 5. **Sau khám và quản trị:** Đánh giá, thống kê lịch hẹn và bác sĩ.
 6. **Tính năng hỗ trợ nâng cao:** Gợi ý chuyên khoa AI và xử lý các trường hợp lỗi/ngoại lệ.
+7. **Làm thêm nếu còn thời gian:** đặt lịch nhanh không cần tài khoản (F-22).
 
 Nếu không đủ thời gian, ưu tiên làm và test cho chạy được chuỗi **cài giờ khám → xem ca trống → đặt lịch → bác sĩ đánh dấu xong → bệnh nhân đánh giá**, rồi mới lo giao diện phụ và tích hợp bên ngoài.
 
@@ -860,6 +894,8 @@ Gợi ý AI làm sau cùng, nhưng nó nằm trong điểm phần Bệnh nhân n
 Danh sách này dùng để tự kiểm tra làm xong chưa, rút ra từ phạm vi của đề.
 
 - [ ] Bệnh nhân đăng ký, đăng nhập được, xem và sửa đúng họ tên, số điện thoại, ngày sinh.
+- [ ] Bệnh nhân đăng nhập được bằng Google, lần đầu phải bổ sung số điện thoại và ngày sinh rồi mới đặt lịch.
+- [ ] (Làm thêm) Đặt nhanh được, xem và hủy chỉ được khi đúng cả số điện thoại và mã.
 - [ ] Bệnh nhân tìm bác sĩ theo chuyên khoa, xem được hồ sơ, kinh nghiệm, đánh giá.
 - [ ] Bác sĩ đăng nhập được bằng tài khoản Admin/Lễ tân tạo.
 - [ ] Bác sĩ cài được giờ làm, độ dài ca và xem lịch theo tuần/tháng.
@@ -907,7 +943,7 @@ Vì vậy lúc thiết kế nên lấy **lịch hẹn (Appointment)** làm trung
 | NV-03 | Gợi ý chuyên khoa từ triệu chứng bằng AI | F-05, F-03, F-04 |
 | NV-04 | Bác sĩ thiết lập và quản lý lịch làm việc | F-06, F-07 |
 | NV-05 | Bệnh nhân xem lịch trống | F-08 |
-| NV-06 | Bệnh nhân đặt lịch khám | F-08, F-09 |
+| NV-06 | Bệnh nhân đặt lịch khám | F-08, F-09, F-22 |
 | NV-07 | Bệnh nhân theo dõi và hủy lịch | F-10, F-11 |
 | NV-08 | Admin/Lễ tân quản lý lịch hẹn toàn hệ thống | F-12, F-13 |
 | NV-09 | Bác sĩ theo dõi lịch và hoàn tất buổi khám | F-14, F-15, F-16 |
