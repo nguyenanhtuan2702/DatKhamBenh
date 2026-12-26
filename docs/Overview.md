@@ -1,24 +1,16 @@
 # OVERVIEW — HỆ THỐNG ĐẶT LỊCH KHÁM BỆNH
 
-> **Mục đích tài liệu:** Phân tích nghiệp vụ từ đề bài, xác định các bên liên quan, phân rã nghiệp vụ thành tính năng/chức năng và mô tả cách các chức năng liên kết thành luồng xử lý đầu-cuối. Tài liệu này có thể dùng làm nền tảng để xây dựng yêu cầu, use case, user story, sơ đồ luồng nghiệp vụ, thiết kế dữ liệu và API.
+> **Tài liệu này để làm gì:** Đọc đề, xem ai dùng hệ thống, chia nghiệp vụ thành các tính năng, chức năng rồi nối chúng lại thành luồng từ đầu đến cuối. Sau này dựa vào đây để viết use case, user story, vẽ sơ đồ, thiết kế database và API.
 >
-> **Nguồn yêu cầu gốc:** Tài liệu *ĐỀ TÀI 1 — Hệ Thống Đặt Lịch Khám Bệnh* (3 trang), thuộc đồ án tốt nghiệp Lập trình Full-stack JavaScript của Trung tâm Tin học – Trường ĐH KHTN TP.HCM.
+> **Đề gốc:** *ĐỀ TÀI 1 — Hệ Thống Đặt Lịch Khám Bệnh* (3 trang), đồ án tốt nghiệp Lập trình Full-stack JavaScript, Trung tâm Tin học – Trường ĐH KHTN TP.HCM.
 
-## 1. Quy ước đọc tài liệu
+## 1. Mấy từ hay dùng
 
-Để tránh nhầm lẫn giữa yêu cầu có trong đề bài và phần phân tích mở rộng, tài liệu sử dụng ba nhãn:
+- **Nghiệp vụ (Business Process):** một việc ngoài thực tế, có người bắt đầu và có kết quả. Ví dụ: bệnh nhân đặt được lịch khám.
+- **Tính năng (Feature):** một nhóm khả năng của hệ thống để phục vụ nghiệp vụ. Ví dụ: quản lý lịch hẹn.
+- **Chức năng (Function):** một thao tác cụ thể trong tính năng. Ví dụ: chọn ngày khám, tải giờ trống, bấm đặt lịch.
 
-- **[Yêu cầu đề bài]**: Nội dung được nêu trực tiếp trong tài liệu đề tài.
-- **[Đề xuất phân tích]**: Quy tắc hoặc chức năng được suy ra để các luồng nghiệp vụ vận hành nhất quán. Đây là đề xuất thiết kế, không mặc định là yêu cầu bắt buộc của giảng viên.
-- **[Cần xác nhận]**: Vấn đề đề bài chưa quy định rõ; nhóm cần thống nhất trước khi chốt phạm vi hoặc triển khai.
-
-Các thuật ngữ **nghiệp vụ**, **tính năng** và **chức năng** được phân biệt như sau:
-
-- **Nghiệp vụ (Business Process):** Một quy trình có mục tiêu thực tế, có tác nhân khởi tạo và kết quả đầu ra. Ví dụ: bệnh nhân đặt được một lịch khám hợp lệ.
-- **Tính năng (Feature):** Một nhóm khả năng của hệ thống phục vụ một hoặc nhiều bước trong nghiệp vụ. Ví dụ: Quản lý lịch hẹn.
-- **Chức năng (Function):** Một thao tác hoặc hành vi cụ thể bên trong tính năng. Ví dụ: chọn ngày khám, tải danh sách giờ trống, xác nhận đặt lịch.
-
-Cách biểu diễn xuyên suốt tài liệu:
+Tài liệu đi theo thứ tự:
 
 `Nghiệp vụ → Tính năng → Chức năng/thao tác → Kết quả hoặc dữ liệu được tạo/cập nhật`.
 
@@ -28,29 +20,29 @@ Cách biểu diễn xuyên suốt tài liệu:
 
 ### 2.1. Bối cảnh nghiệp vụ
 
-**[Yêu cầu đề bài]** Hệ thống là nền tảng đặt lịch khám dành cho **phòng khám tư nhân quy mô nhỏ**. Bệnh nhân có thể tìm bác sĩ theo chuyên khoa, xem lịch còn trống và đặt lịch khám. Bác sĩ quản lý lịch làm việc, xem danh sách bệnh nhân trong ngày. Admin/lễ tân quản lý thông tin và hoạt động đặt lịch trên toàn hệ thống.
+Đây là web đặt lịch khám cho **phòng khám tư nhỏ**. Bệnh nhân tìm bác sĩ theo chuyên khoa, xem giờ còn trống rồi đặt lịch. Bác sĩ quản lý lịch làm việc và xem trong ngày có những bệnh nhân nào. Admin/lễ tân quản lý chung.
 
-Hệ thống giải quyết bài toán điều phối lịch khám giữa ba nhóm người dùng chính:
+Có ba nhóm người dùng, mỗi nhóm cần một thứ khác nhau:
 
-1. **Bệnh nhân:** Cần tìm đúng bác sĩ/chuyên khoa, chọn được thời gian phù hợp và theo dõi lịch hẹn.
-2. **Bác sĩ:** Cần công bố thời gian có thể khám, quản lý các khoảng thời gian nghỉ và nắm danh sách bệnh nhân cần tiếp nhận.
-3. **Admin/Lễ tân:** Cần duy trì dữ liệu bác sĩ/chuyên khoa, theo dõi lịch hẹn toàn phòng khám và xác nhận hoặc hủy lịch hộ khi bệnh nhân gọi điện đổi lịch.
+1. **Bệnh nhân:** muốn tìm đúng bác sĩ, chọn được giờ hợp với mình và theo dõi lịch đã đặt.
+2. **Bác sĩ:** cần báo giờ nào khám được, giờ nào nghỉ, và biết hôm nay tiếp những ai.
+3. **Admin/Lễ tân:** giữ thông tin bác sĩ, chuyên khoa, theo dõi lịch cả phòng khám, và xác nhận hoặc hủy lịch giúp bệnh nhân khi họ gọi điện đổi lịch.
 
-Do đó, hệ thống không chỉ là một màn hình chọn ngày giờ. Đây là một quy trình quản lý **nguồn cung lịch khám (lịch làm việc của bác sĩ)**, **nhu cầu khám (yêu cầu đặt lịch của bệnh nhân)** và **vận hành phòng khám (xác nhận, hủy, tiếp nhận, hoàn tất, thống kê)**.
+Cho nên web này không chỉ có màn hình chọn ngày giờ. Nó phải lo được ba việc: **bác sĩ rảnh lúc nào**, **bệnh nhân muốn đặt lúc nào**, và **phòng khám xử lý lịch đó ra sao** (xác nhận, hủy, tiếp bệnh nhân, khám xong, thống kê).
 
 ### 2.2. Mục tiêu nghiệp vụ
 
 | Mã | Mục tiêu | Giá trị mang lại |
 |---|---|---|
-| GO-01 | Cho phép bệnh nhân tự tìm bác sĩ theo chuyên khoa và thông tin hồ sơ | Giảm thao tác hỏi/tra cứu thủ công |
-| GO-02 | Công khai lịch trống theo ngày | Giúp bệnh nhân chọn thời gian dựa trên khả năng tiếp nhận thực tế |
-| GO-03 | Hỗ trợ đặt, xem và hủy lịch hẹn | Tập trung vòng đời lịch hẹn trên một hệ thống |
-| GO-04 | Cho phép bác sĩ tự quản lý thời gian làm việc và thời gian nghỉ | Hạn chế nhận lịch vào thời điểm bác sĩ không thể khám |
-| GO-05 | Hỗ trợ bác sĩ theo dõi bệnh nhân trong ngày và cập nhật kết quả buổi hẹn | Phục vụ công việc tiếp nhận và vận hành hằng ngày |
-| GO-06 | Cho phép admin/lễ tân quản lý dữ liệu và can thiệp vào lịch hẹn | Hỗ trợ xử lý các tình huống phát sinh tại phòng khám |
-| GO-07 | Thu thập đánh giá sau khám | Cung cấp phản hồi về trải nghiệm khám bệnh |
-| GO-08 | Gợi ý chuyên khoa từ mô tả triệu chứng bằng AI | Hỗ trợ bệnh nhân định hướng tìm bác sĩ, không thay thế chẩn đoán |
-| GO-09 | Cung cấp số liệu lịch hẹn và mức độ được đặt của bác sĩ | Hỗ trợ quản lý hoạt động phòng khám |
+| GO-01 | Bệnh nhân tự tìm được bác sĩ theo chuyên khoa và hồ sơ | Đỡ phải gọi hỏi hoặc tra bằng tay |
+| GO-02 | Cho xem giờ trống theo ngày | Bệnh nhân chọn đúng giờ bác sĩ thật sự nhận được |
+| GO-03 | Đặt, xem, hủy lịch hẹn | Lịch hẹn nằm hết một chỗ |
+| GO-04 | Bác sĩ tự chỉnh giờ làm và giờ nghỉ | Không bị đặt vào lúc bác sĩ không khám được |
+| GO-05 | Bác sĩ theo dõi bệnh nhân trong ngày và đánh dấu đã khám | Tiện cho công việc hằng ngày |
+| GO-06 | Admin/lễ tân quản lý dữ liệu và xử lý lịch hẹn | Có người lo khi phát sinh chuyện |
+| GO-07 | Lấy đánh giá sau khi khám | Biết bệnh nhân thấy thế nào |
+| GO-08 | AI gợi ý chuyên khoa từ triệu chứng | Giúp bệnh nhân biết nên tìm bác sĩ nào, không thay cho chẩn đoán |
+| GO-09 | Thống kê lịch hẹn và bác sĩ được đặt nhiều | Phòng khám nắm được tình hình |
 
 ### 2.3. Phạm vi chức năng
 
@@ -62,7 +54,7 @@ Do đó, hệ thống không chỉ là một màn hình chọn ngày giờ. Đâ
 - Đặt lịch bằng luồng chọn bác sĩ → chọn khung giờ trống → xác nhận.
 - Xem lịch hẹn sắp tới/đã qua và trạng thái; hủy lịch theo giới hạn thời gian tối thiểu.
 - Đánh giá bác sĩ sau khi khám xong bằng điểm đánh giá và bình luận.
-- Gợi ý chuyên khoa từ mô tả triệu chứng tiếng Việt bằng AI, kèm tuyên bố rõ ràng rằng đây không phải chẩn đoán y khoa.
+- Gợi ý chuyên khoa từ triệu chứng viết bằng tiếng Việt (dùng AI), phải ghi rõ đây không phải chẩn đoán y khoa.
 - Bác sĩ đăng nhập, xem lịch theo tuần/tháng, thiết lập giờ làm việc, chặn giờ nghỉ đột xuất, xem bệnh nhân trong ngày và đánh dấu lịch đã khám xong.
 - Admin/lễ tân CRUD bác sĩ, CRUD chuyên khoa, xem/lọc lịch hẹn, xác nhận hoặc hủy lịch hộ bệnh nhân và xem thống kê.
 
@@ -76,7 +68,7 @@ Do đó, hệ thống không chỉ là một màn hình chọn ngày giờ. Đâ
 
 #### Ngoài phạm vi được xác định trong đề bài
 
-Các nội dung sau **không được nêu trong đề bài**, vì vậy không nên tự động xem là chức năng bắt buộc:
+Mấy thứ dưới đây **đề không nhắc tới**, nên không tính là bắt buộc:
 
 - Thanh toán trực tuyến, thu phí khám, hoàn tiền.
 - Kê đơn thuốc, quản lý bệnh án điện tử, kết quả xét nghiệm hoặc hồ sơ điều trị.
@@ -87,7 +79,7 @@ Các nội dung sau **không được nêu trong đề bài**, vì vậy không 
 - Chấm công, tính lương bác sĩ.
 - Quản lý hàng đợi tại quầy hoặc số thứ tự khám.
 
-Những mục này chỉ nên bổ sung khi có yêu cầu mới hoặc khi nhóm chủ động mở rộng phạm vi.
+Chỉ làm thêm khi có yêu cầu mới, hoặc còn dư thời gian và muốn mở rộng.
 
 ### 2.4. Bối cảnh công nghệ theo đề bài
 
@@ -98,7 +90,7 @@ Những mục này chỉ nên bổ sung khi có yêu cầu mới hoặc khi nhó
 | Kiến trúc | RESTful API |
 | Đóng gói/triển khai | Docker, triển khai Cloud (ví dụ Render, Vercel, ...) |
 
-Các lựa chọn công nghệ trên là bối cảnh triển khai, không làm thay đổi bản chất nghiệp vụ được mô tả trong các phần tiếp theo.
+Đây là công nghệ để làm, còn nghiệp vụ ở các phần sau thì không phụ thuộc vào nó.
 
 ---
 
@@ -112,30 +104,30 @@ Các lựa chọn công nghệ trên là bối cảnh triển khai, không làm 
 | Bác sĩ (Doctor) | Người dùng trực tiếp | Chủ động quản lý thời gian khám và biết bệnh nhân cần tiếp nhận | Đăng nhập, thiết lập lịch làm việc, chặn giờ nghỉ, xem lịch và danh sách bệnh nhân trong ngày, đánh dấu đã khám xong |
 | Admin/Lễ tân (Administrator/Receptionist) | Người dùng vận hành | Duy trì dữ liệu chính xác, điều phối lịch hẹn và hỗ trợ bệnh nhân | Quản lý bác sĩ/chuyên khoa, giám sát và lọc lịch, xác nhận/hủy lịch hộ, xem thống kê |
 | Chủ phòng khám/Quản lý phòng khám | Stakeholder quản lý gián tiếp | Theo dõi năng suất và tình hình hoạt động của phòng khám | Quan tâm đến thống kê lịch hẹn, mức độ được đặt của bác sĩ; đề bài chưa xác định đây là một tài khoản riêng |
-| Nhóm phát triển/Vận hành hệ thống | Stakeholder kỹ thuật | Hệ thống hoạt động ổn định, bảo mật và dữ liệu nhất quán | Phát triển, triển khai, giám sát, bảo trì và hỗ trợ xử lý lỗi |
-| Dịch vụ/mô hình AI | Thành phần/dịch vụ bên ngoài, nếu dùng API AI | Nhận mô tả triệu chứng và trả về chuyên khoa gợi ý | Hỗ trợ tính năng gợi ý chuyên khoa; đề bài chưa quy định nhà cung cấp hoặc cách triển khai |
+| Người làm và vận hành web | Stakeholder kỹ thuật | Hệ thống hoạt động ổn định, bảo mật và dữ liệu nhất quán | Phát triển, triển khai, giám sát, bảo trì và hỗ trợ xử lý lỗi |
+| Dịch vụ/mô hình AI | Thành phần/dịch vụ bên ngoài, nếu dùng API AI | Nhận mô tả triệu chứng và trả về chuyên khoa gợi ý | Hỗ trợ gợi ý chuyên khoa; backend gọi API của một dịch vụ AI có sẵn |
 
 ### 3.2. Ranh giới quyền hạn theo vai trò
 
 | Nhóm dữ liệu/thao tác | Bệnh nhân | Bác sĩ | Admin/Lễ tân |
 |---|---|---|---|
-| Hồ sơ cá nhân bệnh nhân | Xem/sửa hồ sơ của mình | Xem họ tên, thông tin liên hệ của bệnh nhân đặt lịch với mình | Có thể hỗ trợ vận hành; quyền xem/sửa hồ sơ bệnh nhân chưa được quy định rõ |
+| Hồ sơ cá nhân bệnh nhân | Xem/sửa hồ sơ của mình | Xem họ tên, thông tin liên hệ của bệnh nhân đặt lịch với mình | Xem họ tên, thông tin liên hệ để gọi cho bệnh nhân, không sửa hồ sơ |
 | Hồ sơ bác sĩ | Xem hồ sơ công khai | Xem thông tin của mình | CRUD toàn bộ bác sĩ |
 | Chuyên khoa | Xem/dùng để tìm kiếm | — | CRUD chuyên khoa |
-| Lịch làm việc bác sĩ | Xem giờ trống | Thiết lập lịch của mình | Xem lịch phục vụ điều phối; quyền chỉnh lịch thay bác sĩ chưa được quy định |
+| Lịch làm việc bác sĩ | Xem giờ trống | Thiết lập lịch của mình | Xem lịch để sắp xếp, không sửa thay bác sĩ |
 | Lịch hẹn | Xem lịch của mình, hủy theo điều kiện | Xem lịch liên quan đến mình, cập nhật đã khám xong | Xem toàn hệ thống, lọc, xác nhận/hủy hộ |
-| Đánh giá | Tạo đánh giá sau khi khám xong | Xem đánh giá trên hồ sơ (nếu được hiển thị) | Quản trị/xóa đánh giá chưa được nêu |
+| Đánh giá | Tạo đánh giá sau khi khám xong | Xem đánh giá trên hồ sơ (nếu được hiển thị) | Không quản lý, không xóa đánh giá |
 | Thống kê | — | — | Xem thống kê được nêu trong đề bài |
 
-**[Đề xuất phân tích]** Phải kiểm tra quyền ở backend cho mọi API, không chỉ ẩn nút trên giao diện. Một bệnh nhân không được truy cập lịch của bệnh nhân khác; bác sĩ chỉ thao tác trên lịch thuộc phạm vi của mình; admin/lễ tân có quyền điều phối toàn hệ thống theo phạm vi được cấp.
+API nào cũng phải kiểm tra quyền ở backend, ẩn nút trên giao diện thôi là chưa đủ. Bệnh nhân không được xem lịch của người khác, bác sĩ chỉ làm việc với lịch của mình, admin/lễ tân thì quản lý được toàn bộ trong quyền được cấp.
 
-**[Cần xác nhận]** Đề bài gộp Admin và Receptionist thành một vai trò. Nếu triển khai thành hai vai trò riêng, cần xác định khác biệt quyền hạn, ví dụ Admin quản lý danh mục và tài khoản còn Lễ tân chủ yếu quản lý lịch hẹn.
+Đề gộp Admin với Lễ tân làm một, nên dùng chung một role, không tách quyền.
 
 ---
 
 ## 4. Các đối tượng nghiệp vụ cốt lõi
 
-Các đối tượng dưới đây là mô hình khái niệm để giải thích cách nghiệp vụ vận hành; chưa phải thiết kế database cuối cùng.
+Phần này liệt kê các đối tượng chính để dễ hình dung hệ thống chạy ra sao, chưa phải thiết kế database.
 
 | Đối tượng | Ý nghĩa nghiệp vụ | Thông tin chính dự kiến |
 |---|---|---|
@@ -146,25 +138,25 @@ Các đối tượng dưới đây là mô hình khái niệm để giải thíc
 | Working Schedule | Quy tắc/khung giờ làm việc của bác sĩ | Ngày trong tuần, giờ bắt đầu/kết thúc, thời lượng mỗi slot (ví dụ 30 phút) |
 | Blocked Time | Khoảng giờ bác sĩ chặn khi nghỉ đột xuất | Bác sĩ, ngày, giờ bắt đầu/kết thúc, lý do (tùy chọn) |
 | Availability Slot | Một khung giờ có thể được đặt | Bác sĩ, ngày, giờ bắt đầu/kết thúc, trạng thái còn trống/đã được đặt/bị chặn |
-| Appointment | Lịch hẹn giữa bệnh nhân và bác sĩ | Bệnh nhân, bác sĩ, thời gian khám, trạng thái, thời điểm tạo và thông tin xử lý |
+| Appointment | Lịch hẹn giữa bệnh nhân và bác sĩ | Bệnh nhân, bác sĩ, thời gian khám, trạng thái, thời điểm tạo, lý do khác hẹn, dấu cần thu phí khám lại và thông tin xử lý |
 | Review/Rating | Đánh giá sau khám | Bệnh nhân, bác sĩ, lịch hẹn liên quan, điểm đánh giá và bình luận |
-| Symptom Input | Nội dung triệu chứng bệnh nhân nhập | Văn bản mô tả triệu chứng, thời điểm gửi; cần cân nhắc bảo vệ dữ liệu nhạy cảm |
+| Symptom Input | Nội dung triệu chứng bệnh nhân nhập | Văn bản mô tả triệu chứng; dữ liệu nhạy cảm nên không lưu vào database |
 | Specialty Recommendation | Kết quả gợi ý chuyên khoa | Chuyên khoa gợi ý, nội dung giải thích/phản hồi và disclaimer |
 
 ### 4.1. Quan hệ nghiệp vụ cơ bản
 
-- Một **chuyên khoa** có thể được gán cho nhiều **bác sĩ**.
-- Một **bác sĩ** có hồ sơ, lịch làm việc, các khoảng giờ bị chặn và nhiều lịch hẹn.
-- Một **bệnh nhân** có một hồ sơ và có thể tạo nhiều lịch hẹn theo thời gian.
-- Một **lịch hẹn** liên kết một bệnh nhân với một bác sĩ tại một thời điểm cụ thể.
-- Một **lịch hẹn đã khám xong** có thể là điều kiện để bệnh nhân gửi đánh giá.
-- Một mô tả triệu chứng có thể tạo ra một kết quả gợi ý chuyên khoa; kết quả này chỉ hỗ trợ tìm kiếm, không tạo chẩn đoán hoặc lịch hẹn tự động.
+- Một **chuyên khoa** có nhiều **bác sĩ**.
+- Một **bác sĩ** có hồ sơ, lịch làm việc, các giờ đã khóa và nhiều lịch hẹn.
+- Một **bệnh nhân** có một hồ sơ, đặt được nhiều lịch.
+- Một **lịch hẹn** là của một bệnh nhân với một bác sĩ vào một giờ cụ thể.
+- Lịch nào **đã khám xong** thì bệnh nhân mới đánh giá được.
+- Bệnh nhân mô tả triệu chứng thì nhận lại gợi ý chuyên khoa. Gợi ý này chỉ để tìm bác sĩ, không phải chẩn đoán và cũng không tự đặt lịch.
 
 ---
 
 ## 5. Bản đồ nghiệp vụ tổng thể
 
-Hệ thống có thể chia thành năm miền nghiệp vụ lớn:
+Chia hệ thống ra thì có năm mảng:
 
 | Miền nghiệp vụ | Mục tiêu | Vai trò chính | Tính năng liên quan |
 |---|---|---|---|
@@ -193,7 +185,7 @@ flowchart TD
     I --> L
 ```
 
-Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhận tự động hay cần Admin/Lễ tân xác nhận là **[Cần xác nhận]**; đề bài có cả thao tác bệnh nhân xác nhận đặt lịch và quyền Admin/Lễ tân xác nhận lịch hộ, nhưng chưa quy định chính sách xác nhận mặc định.
+Đây là luồng chung. Bệnh nhân đặt xong là lịch được xác nhận luôn, không phải chờ Admin/Lễ tân duyệt.
 
 ---
 
@@ -201,7 +193,7 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 ### NV-01 — Quản lý tài khoản và hồ sơ bệnh nhân
 
-**Mục tiêu:** Bệnh nhân có danh tính và thông tin liên hệ hợp lệ để sử dụng dịch vụ đặt lịch.
+**Mục tiêu:** Bệnh nhân có tài khoản và thông tin liên hệ đúng để đặt lịch.
 
 **Tác nhân chính:** Bệnh nhân.
 
@@ -213,25 +205,25 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 **Luồng chính:**
 
-1. Bệnh nhân mở chức năng đăng ký.
-2. Bệnh nhân cung cấp thông tin đăng ký theo biểu mẫu.
-3. Hệ thống kiểm tra dữ liệu bắt buộc và thông tin định danh không bị trùng theo chính sách tài khoản.
-4. Hệ thống tạo tài khoản với vai trò bệnh nhân.
+1. Bệnh nhân vào trang đăng ký.
+2. Điền thông tin vào form.
+3. Hệ thống kiểm tra đã điền đủ chưa và tài khoản có bị trùng không.
+4. Tạo tài khoản với vai trò bệnh nhân.
 5. Bệnh nhân đăng nhập.
-6. Bệnh nhân xem hồ sơ cá nhân và cập nhật họ tên, số điện thoại, ngày sinh khi cần.
-7. Hệ thống lưu thay đổi và hiển thị thông tin mới.
+6. Vào hồ sơ để xem, sửa họ tên, số điện thoại, ngày sinh khi cần.
+7. Hệ thống lưu lại và hiện thông tin mới.
 
-**Kết quả đầu ra:** Tài khoản bệnh nhân có thể đăng nhập; hồ sơ chứa các thông tin được đề bài yêu cầu.
+**Kết quả:** Bệnh nhân đăng nhập được, hồ sơ có đủ thông tin đề yêu cầu.
 
-**Ngoại lệ/điều kiện cần xử lý:** Thông tin đăng nhập không hợp lệ; tài khoản đã tồn tại; dữ liệu hồ sơ thiếu hoặc sai định dạng; phiên đăng nhập hết hạn.
+**Trường hợp lỗi:** sai thông tin đăng nhập; tài khoản đã có; hồ sơ thiếu hoặc nhập sai định dạng; hết phiên đăng nhập.
 
-**Căn cứ:** Đề bài yêu cầu đăng ký/đăng nhập và xem/sửa hồ sơ gồm họ tên, số điện thoại, ngày sinh.
+**Theo đề:** đăng ký/đăng nhập, xem và sửa hồ sơ gồm họ tên, số điện thoại, ngày sinh.
 
 ---
 
 ### NV-02 — Khám phá bác sĩ và chuyên khoa
 
-**Mục tiêu:** Bệnh nhân tìm được bác sĩ phù hợp dựa trên chuyên khoa và thông tin hồ sơ.
+**Mục tiêu:** Bệnh nhân tìm được bác sĩ hợp dựa vào chuyên khoa và hồ sơ.
 
 **Tác nhân chính:** Bệnh nhân.
 
@@ -244,23 +236,23 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 **Luồng chính:**
 
 1. Bệnh nhân mở danh sách chuyên khoa.
-2. Bệnh nhân chọn một chuyên khoa, ví dụ Nội, Nhi hoặc Da liễu.
-3. Hệ thống trả về các bác sĩ thuộc chuyên khoa đó.
-4. Bệnh nhân chọn một bác sĩ.
-5. Hệ thống hiển thị hồ sơ bác sĩ, bao gồm kinh nghiệm và đánh giá.
-6. Bệnh nhân có thể tiếp tục sang nghiệp vụ xem lịch trống và đặt lịch.
+2. Chọn một chuyên khoa, ví dụ Nội, Nhi hoặc Da liễu.
+3. Hệ thống hiện các bác sĩ thuộc khoa đó.
+4. Bệnh nhân bấm vào một bác sĩ.
+5. Hệ thống hiện hồ sơ, có kinh nghiệm và đánh giá.
+6. Từ đây bệnh nhân xem giờ trống và đặt lịch.
 
-**Kết quả đầu ra:** Bệnh nhân xác định được bác sĩ muốn tìm hiểu hoặc đặt khám.
+**Kết quả:** Bệnh nhân tìm được bác sĩ muốn xem hoặc muốn khám.
 
-**Ngoại lệ/điều kiện cần xử lý:** Chuyên khoa chưa có bác sĩ; bác sĩ không còn hoạt động/không nhận lịch; hồ sơ thiếu dữ liệu hiển thị.
+**Trường hợp lỗi:** chuyên khoa chưa có bác sĩ; bác sĩ đã ngừng làm hoặc không nhận lịch; hồ sơ thiếu thông tin.
 
-**Căn cứ:** Đề bài yêu cầu tìm bác sĩ theo chuyên khoa và xem profile bác sĩ gồm kinh nghiệm, đánh giá.
+**Theo đề:** tìm bác sĩ theo chuyên khoa, xem hồ sơ gồm kinh nghiệm và đánh giá.
 
 ---
 
 ### NV-03 — Gợi ý chuyên khoa từ triệu chứng bằng AI
 
-**Mục tiêu:** Hỗ trợ bệnh nhân định hướng chuyên khoa khi chưa biết nên tìm bác sĩ thuộc chuyên khoa nào.
+**Mục tiêu:** Giúp bệnh nhân chưa biết nên khám khoa nào.
 
 **Tác nhân chính:** Bệnh nhân. **Tác nhân hỗ trợ:** Dịch vụ/mô hình AI.
 
@@ -270,31 +262,31 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 **Luồng chính:**
 
-1. Bệnh nhân mở tính năng gợi ý chuyên khoa.
-2. Bệnh nhân nhập mô tả tự nhiên bằng tiếng Việt, ví dụ: “tôi hay đau đầu và mất ngủ”.
-3. Hệ thống gửi nội dung đến logic AI hoặc dịch vụ AI được tích hợp.
-4. AI trả về một hoặc một số chuyên khoa có thể phù hợp để bệnh nhân tham khảo.
-5. Hệ thống hiển thị kết quả cùng cảnh báo rõ ràng: đây **không phải chẩn đoán y khoa**, chỉ là gợi ý hướng tìm bác sĩ.
-6. Bệnh nhân có thể chọn một chuyên khoa gợi ý để xem danh sách bác sĩ.
+1. Bệnh nhân mở phần gợi ý chuyên khoa.
+2. Gõ triệu chứng bằng tiếng Việt như nói chuyện bình thường, ví dụ: “tôi hay đau đầu và mất ngủ”.
+3. Hệ thống gửi nội dung đó cho AI.
+4. AI trả về một hoặc vài chuyên khoa có vẻ phù hợp.
+5. Hệ thống hiện kết quả kèm cảnh báo rõ: đây **không phải chẩn đoán y khoa**, chỉ là gợi ý để tìm bác sĩ.
+6. Bệnh nhân bấm vào chuyên khoa được gợi ý để xem bác sĩ.
 
-**Kết quả đầu ra:** Danh sách chuyên khoa tham khảo; bệnh nhân tự quyết định có tiếp tục tìm bác sĩ hay không.
+**Kết quả:** Vài chuyên khoa để tham khảo, có tìm bác sĩ tiếp hay không là do bệnh nhân.
 
-**Nguyên tắc an toàn nghiệp vụ:**
+**Mấy điều phải giữ cho an toàn:**
 
-- Không hiển thị kết quả như một kết luận chẩn đoán.
-- Không khẳng định bệnh nhân mắc một bệnh cụ thể.
-- Không tự động tạo lịch hẹn hoặc chỉ định điều trị từ kết quả AI.
-- **[Đề xuất phân tích]** AI chỉ gợi ý trong các chuyên khoa phòng khám đang có, để bệnh nhân chọn là tìm được bác sĩ.
-- Disclaimer phải hiển thị cùng kết quả, không chỉ đặt trong trang giới thiệu.
-- **[Đề xuất phân tích]** Chỉ thu thập lượng thông tin cần thiết; hạn chế lưu nội dung triệu chứng nếu không cần cho mục tiêu của đồ án.
+- Không viết kết quả theo kiểu kết luận bệnh.
+- Không nói bệnh nhân đang bị bệnh gì.
+- Không tự đặt lịch hay chỉ cách điều trị từ kết quả AI.
+- AI chỉ gợi ý những khoa phòng khám đang có, để bấm vào là có bác sĩ.
+- Cảnh báo phải hiện ngay chỗ có kết quả, không để riêng ở trang giới thiệu.
+- Chỉ hỏi những gì cần và không lưu lại triệu chứng.
 
-**Căn cứ:** Đề bài nêu rõ AI gợi ý chuyên khoa từ triệu chứng tiếng Việt và phải có disclaimer rằng tính năng không phải chẩn đoán y khoa.
+**Theo đề:** AI gợi ý chuyên khoa từ triệu chứng tiếng Việt và phải ghi rõ không phải chẩn đoán y khoa.
 
 ---
 
 ### NV-04 — Bác sĩ thiết lập và quản lý lịch làm việc
 
-**Mục tiêu:** Bác sĩ công bố các khoảng thời gian có thể tiếp nhận lịch khám.
+**Mục tiêu:** Bác sĩ cho biết những giờ nào có thể nhận khám.
 
 **Tác nhân chính:** Bác sĩ.
 
@@ -307,34 +299,34 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 **Luồng thiết lập lịch định kỳ:**
 
 1. Bác sĩ đăng nhập.
-2. Bác sĩ mở lịch làm việc theo tuần hoặc tháng.
-3. Bác sĩ thiết lập các ngày làm việc, ví dụ Thứ 2 đến Thứ 6.
-4. Bác sĩ thiết lập khoảng thời gian làm việc, ví dụ 08:00–17:00.
-5. Bác sĩ xác định thời lượng mỗi slot, ví dụ 30 phút.
-6. Hệ thống tạo hoặc cập nhật các khung giờ có thể đặt dựa trên cấu hình.
-7. Lịch trống được cung cấp cho chức năng tra cứu của bệnh nhân.
+2. Mở lịch làm việc theo tuần hoặc tháng.
+3. Chọn ngày làm, ví dụ Thứ 2 đến Thứ 6.
+4. Chọn giờ làm, ví dụ 08:00–17:00.
+5. Chọn mỗi ca bao lâu, ví dụ 30 phút.
+6. Hệ thống dựa vào đó tạo hoặc cập nhật các ca có thể đặt.
+7. Bệnh nhân tra cứu sẽ thấy các ca còn trống.
 
 **Luồng chặn giờ nghỉ:**
 
-1. Bác sĩ mở lịch cá nhân.
-2. Bác sĩ chọn ngày và khung giờ cần nghỉ.
-3. Bác sĩ thực hiện thao tác chặn giờ.
-4. Hệ thống cập nhật khả năng đặt lịch của khung giờ đó.
-5. Khung giờ bị chặn không còn được hiển thị như thời gian trống để bệnh nhân đặt mới.
+1. Bác sĩ mở lịch của mình.
+2. Chọn ngày và khung giờ muốn nghỉ.
+3. Bấm khóa giờ.
+4. Hệ thống cập nhật lại khung giờ đó.
+5. Giờ đã khóa không còn hiện là giờ trống cho bệnh nhân đặt.
 
-**Kết quả đầu ra:** Lịch làm việc và các ngoại lệ nghỉ của bác sĩ được cập nhật; dữ liệu này là cơ sở xác định slot có thể đặt.
+**Kết quả:** Lịch làm và giờ nghỉ được cập nhật, hệ thống dựa vào đó để biết ca nào đặt được.
 
-**Ngoại lệ/điều kiện cần xử lý:** Khung giờ bị chặn trùng lịch hẹn đã tồn tại; cấu hình giờ kết thúc trước giờ bắt đầu; slot không chia hết theo thời lượng; bác sĩ sửa lịch định kỳ làm ảnh hưởng ngày đã có lịch.
+**Trường hợp lỗi:** khóa đúng giờ đã có người đặt; giờ kết thúc nhỏ hơn giờ bắt đầu; khung giờ không chia hết cho độ dài ca; sửa lịch tuần làm ảnh hưởng ngày đã có người đặt.
 
-**[Cần xác nhận]** Khi bác sĩ chặn một giờ đã có bệnh nhân đặt, hệ thống phải từ chối thao tác, cảnh báo và yêu cầu xử lý lịch hiện hữu, hay tự động chuyển lịch? Đề bài không quy định cách xử lý.
+Không cho khóa giờ đã có người đặt. Hệ thống báo giờ đó đang có lịch, bác sĩ nhờ lễ tân gọi bệnh nhân và hủy hộ, hủy xong mới khóa được. Không tự chuyển lịch.
 
-**Căn cứ:** Đề bài yêu cầu bác sĩ xem lịch tuần/tháng, thiết lập giờ làm việc (ví dụ Thứ 2–6, 8h–17h, mỗi slot 30 phút) và chặn khung giờ khi nghỉ đột xuất.
+**Theo đề:** bác sĩ xem lịch tuần/tháng, cài giờ làm (ví dụ Thứ 2–6, 8h–17h, mỗi slot 30 phút) và khóa giờ khi nghỉ đột xuất.
 
 ---
 
 ### NV-05 — Bệnh nhân xem lịch trống của bác sĩ
 
-**Mục tiêu:** Bệnh nhân chỉ nhìn thấy các thời điểm bác sĩ có thể nhận lịch.
+**Mục tiêu:** Bệnh nhân chỉ thấy những giờ bác sĩ thật sự nhận được.
 
 **Tác nhân chính:** Bệnh nhân. **Tác nhân dữ liệu:** Lịch làm việc, lịch hẹn và giờ bị chặn của bác sĩ.
 
@@ -344,22 +336,22 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 **Luồng chính:**
 
-1. Bệnh nhân chọn bác sĩ từ kết quả tìm kiếm hoặc hồ sơ bác sĩ.
-2. Bệnh nhân mở lịch khám.
-3. Bệnh nhân chọn ngày cần khám.
-4. Hệ thống tổng hợp lịch làm việc, giờ nghỉ đã chặn và các lịch hẹn hiện có.
-5. Hệ thống hiển thị những slot còn khả dụng.
-6. Bệnh nhân chọn một slot để chuyển sang nghiệp vụ đặt lịch.
+1. Bệnh nhân chọn bác sĩ từ danh sách tìm kiếm hoặc trang hồ sơ.
+2. Mở lịch khám.
+3. Chọn ngày muốn khám.
+4. Hệ thống xét lịch làm việc, giờ đã khóa và các lịch đã có người đặt.
+5. Hiện ra những ca còn trống.
+6. Bệnh nhân chọn một ca rồi qua bước đặt lịch.
 
-**Kết quả đầu ra:** Danh sách slot trống tại bác sĩ và ngày được chọn.
+**Kết quả:** Danh sách ca trống của bác sĩ trong ngày đó.
 
-**[Đề xuất phân tích]** Trạng thái slot phải được tính từ cùng một nguồn dữ liệu nhất quán. Một slot đã có lịch hẹn hợp lệ hoặc đã bị bác sĩ chặn không được trả về như slot có thể đặt. Slot đã qua giờ hiện tại cũng không được trả về.
+Ca trống hay không phải tính từ một nguồn dữ liệu duy nhất. Ca đã có người đặt, ca bác sĩ đã khóa và ca đã qua giờ thì không được hiện ra.
 
 ---
 
 ### NV-06 — Bệnh nhân đặt lịch khám
 
-**Mục tiêu:** Tạo một lịch hẹn hợp lệ giữa bệnh nhân và bác sĩ tại một khung giờ còn trống.
+**Mục tiêu:** Bệnh nhân đặt được lịch với bác sĩ vào một giờ còn trống.
 
 **Tác nhân chính:** Bệnh nhân. **Tác nhân hỗ trợ:** Hệ thống đặt lịch.
 
@@ -370,40 +362,42 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 **Tiền điều kiện:**
 
 - Bệnh nhân đã đăng nhập.
-- Bệnh nhân có hồ sơ với các thông tin cần thiết theo đề bài.
-- Bác sĩ đang được phép nhận lịch.
-- Slot được chọn còn khả dụng tại thời điểm ghi nhận đặt lịch.
+- Hồ sơ đã có đủ thông tin đề yêu cầu.
+- Bác sĩ đang nhận lịch.
+- Ca được chọn vẫn còn trống lúc hệ thống ghi lịch.
 
 **Luồng chính:**
 
 1. Bệnh nhân chọn bác sĩ.
-2. Bệnh nhân chọn ngày khám.
-3. Hệ thống tải những slot còn trống.
-4. Bệnh nhân chọn một slot.
-5. Hệ thống hiển thị thông tin tóm tắt: bác sĩ, ngày, giờ và thông tin bệnh nhân.
-6. Bệnh nhân xác nhận đặt lịch.
-7. Backend kiểm tra lại slot để tránh trường hợp slot vừa được người khác đặt hoặc bác sĩ vừa chặn.
-8. Nếu hợp lệ, hệ thống tạo lịch hẹn và cập nhật trạng thái khả dụng của slot.
-9. Hệ thống hiển thị kết quả và lịch hẹn trong danh sách của bệnh nhân.
+2. Chọn ngày khám.
+3. Hệ thống tải các ca còn trống.
+4. Bệnh nhân chọn một ca.
+5. Hệ thống hiện lại bác sĩ, ngày, giờ và thông tin bệnh nhân để kiểm tra.
+6. Bệnh nhân bấm xác nhận đặt.
+7. Backend kiểm tra lại lần nữa, phòng khi ca đó vừa bị người khác đặt hoặc bác sĩ vừa khóa.
+8. Nếu vẫn trống thì tạo lịch hẹn và đánh dấu ca đó đã có người.
+9. Báo kết quả, lịch mới hiện trong danh sách của bệnh nhân.
 
 **Luồng thay thế/ngoại lệ:**
 
-- **Slot vừa bị người khác đặt:** Hệ thống không tạo lịch hẹn trùng; thông báo slot không còn khả dụng và yêu cầu chọn slot khác.
-- **Slot bị bác sĩ chặn trước khi xác nhận:** Hệ thống từ chối tạo lịch hẹn.
-- **Bệnh nhân chưa đăng nhập:** Yêu cầu đăng nhập trước khi hoàn tất đặt lịch.
-- **Dữ liệu không hợp lệ hoặc lỗi lưu:** Không thông báo đặt thành công; giữ dữ liệu nhất quán để bệnh nhân thử lại.
+- **Ca vừa bị người khác đặt:** không tạo lịch trùng, báo ca đã hết và mời chọn ca khác.
+- **Bác sĩ khóa ca trước khi bấm xác nhận:** không tạo lịch.
+- **Chưa đăng nhập:** bắt đăng nhập rồi mới đặt được.
+- **Dữ liệu sai hoặc lưu bị lỗi:** không báo thành công, giữ dữ liệu đúng như cũ để bệnh nhân thử lại.
 
-**Kết quả đầu ra:** Một bản ghi lịch hẹn được tạo và có thể được bệnh nhân, bác sĩ, Admin/Lễ tân tra cứu theo quyền.
+**Kết quả:** Có một lịch hẹn mới. Bệnh nhân, bác sĩ, Admin/Lễ tân xem được theo quyền của mình.
 
-**[Đề xuất phân tích quan trọng]** Kiểm tra slot và tạo lịch hẹn cần được thực hiện theo cách đảm bảo tính nguyên tử hoặc có cơ chế khóa/ràng buộc dữ liệu phù hợp để hai bệnh nhân không thể đặt cùng một slot. Việc chỉ kiểm tra slot ở frontend là không đủ.
+Bước kiểm tra ca trống và bước tạo lịch phải đi liền một lượt (dùng transaction, khóa hoặc ràng buộc trong database) để hai người không đặt trùng một ca. Chỉ kiểm tra ở frontend là không đủ.
 
-**[Cần xác nhận]** Lịch hẹn sau khi bệnh nhân xác nhận sẽ ở trạng thái “đã xác nhận” ngay hay ở trạng thái “chờ Admin/Lễ tân xác nhận”? Đề bài chưa mô tả chính sách mặc định.
+Đặt xong là lịch ở trạng thái “đã xác nhận” luôn, ca đó bị khóa ngay lúc đó. Làm vậy được vì phòng khám chia ca cố định, bệnh nhân chỉ chọn được ca còn trống.
+
+Trong database, ràng buộc không trùng (bác sĩ, giờ bắt đầu) chỉ xét lịch còn giữ ca (chưa hủy, chưa khám sớm), nếu không thì ca đã trống sẽ không đặt lại được.
 
 ---
 
 ### NV-07 — Bệnh nhân theo dõi và hủy lịch hẹn
 
-**Mục tiêu:** Bệnh nhân chủ động quản lý các lịch hẹn của bản thân.
+**Mục tiêu:** Bệnh nhân tự xem và quản lý lịch của mình.
 
 **Tác nhân chính:** Bệnh nhân.
 
@@ -415,31 +409,31 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 **Luồng xem lịch:**
 
-1. Bệnh nhân đăng nhập và mở “Lịch hẹn của tôi”.
-2. Hệ thống lấy các lịch thuộc bệnh nhân đang đăng nhập.
-3. Hệ thống phân nhóm lịch sắp tới và lịch đã qua.
-4. Bệnh nhân mở từng lịch để xem thông tin và trạng thái.
+1. Bệnh nhân đăng nhập, mở “Lịch hẹn của tôi”.
+2. Hệ thống lấy các lịch của đúng người đó.
+3. Chia ra lịch sắp tới và lịch đã qua.
+4. Bấm vào từng lịch để xem chi tiết và trạng thái.
 
 **Luồng hủy lịch:**
 
-1. Bệnh nhân chọn một lịch hẹn đủ điều kiện hủy.
-2. Hệ thống kiểm tra trạng thái lịch và thời gian hiện tại so với giờ khám.
-3. Hệ thống kiểm tra giới hạn hủy tối thiểu.
-4. Nếu hợp lệ, bệnh nhân xác nhận hủy.
-5. Hệ thống cập nhật lịch hẹn thành đã hủy và giải phóng slot theo chính sách.
-6. Lịch không còn được xem là một lịch khám sắp tới đang có hiệu lực.
+1. Bệnh nhân chọn lịch muốn hủy.
+2. Hệ thống xem trạng thái lịch và còn bao lâu nữa đến giờ khám.
+3. So với thời hạn hủy tối thiểu.
+4. Còn kịp thì bệnh nhân bấm xác nhận hủy.
+5. Lịch chuyển sang đã hủy, ca đó được mở lại theo quy định.
+6. Lịch này không còn tính là lịch sắp tới nữa.
 
-**Quy tắc thời gian:** Đề bài lấy ví dụ bệnh nhân chỉ được hủy trước giờ khám một khoảng tối thiểu, **ví dụ 2 tiếng**. Vì cách diễn đạt là ví dụ, nên xem 2 tiếng là giá trị cấu hình/giả định triển khai cho đến khi được xác nhận.
+**Thời hạn hủy:** Đề ghi phải hủy trước giờ khám một khoảng tối thiểu, **ví dụ 2 tiếng**. Mình lấy luôn 2 tiếng và để cấu hình được. Thời hạn này chỉ áp dụng cho bệnh nhân, lễ tân hủy hộ thì không bị giới hạn.
 
-**Ngoại lệ:** Lịch đã hoàn tất hoặc đã hủy; thời điểm hủy nằm ngoài giới hạn; lịch không thuộc bệnh nhân hiện tại.
+**Không hủy được khi:** lịch đã khám xong hoặc đã hủy; đã quá hạn hủy; lịch không phải của mình.
 
-**[Đề xuất phân tích]** Khi lịch được hủy hợp lệ, slot có thể được mở lại để người khác đặt, miễn là slot đó vẫn nằm trong giờ làm việc và không bị chặn. Chính sách mở lại slot cần được thực hiện đồng bộ với việc cập nhật lịch hẹn.
+Hủy hợp lệ thì ca đó mở lại cho người khác, miễn là vẫn nằm trong giờ làm và bác sĩ không khóa. Việc mở lại ca phải làm cùng lúc với việc cập nhật lịch.
 
 ---
 
 ### NV-08 — Admin/Lễ tân quản lý lịch hẹn toàn hệ thống
 
-**Mục tiêu:** Nhân viên phòng khám theo dõi và hỗ trợ điều phối lịch hẹn, bao gồm các trường hợp bệnh nhân gọi điện đổi/hủy lịch.
+**Mục tiêu:** Nhân viên theo dõi lịch và hỗ trợ sắp xếp, kể cả khi bệnh nhân gọi điện đổi hoặc hủy.
 
 **Tác nhân chính:** Admin/Lễ tân.
 
@@ -452,24 +446,26 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 **Luồng chính:**
 
 1. Admin/Lễ tân đăng nhập.
-2. Mở màn hình quản lý lịch hẹn.
-3. Xem danh sách lịch hẹn toàn hệ thống.
-4. Lọc dữ liệu theo bác sĩ, ngày hoặc trạng thái.
-5. Khi bệnh nhân liên hệ qua điện thoại, nhân viên tìm lịch tương ứng.
-6. Nhân viên thực hiện xác nhận hoặc hủy lịch theo yêu cầu và quyền hạn.
-7. Hệ thống cập nhật lịch hẹn và trạng thái liên quan.
+2. Vào trang quản lý lịch hẹn.
+3. Xem toàn bộ lịch.
+4. Lọc theo bác sĩ, ngày hoặc trạng thái.
+5. Có bệnh nhân gọi tới thì tìm lịch của họ.
+6. Xác nhận hoặc hủy giúp theo yêu cầu, trong quyền được phép.
+7. Hệ thống cập nhật lại lịch.
 
-**Kết quả đầu ra:** Lịch hẹn toàn phòng khám được theo dõi và cập nhật tập trung.
+**Kết quả:** Lịch của cả phòng khám được theo dõi và sửa ở một chỗ.
 
-**[Đề xuất phân tích]** Nên ghi nhận người thực hiện và thời điểm thao tác đối với việc Admin/Lễ tân xác nhận hoặc hủy lịch, nhằm hỗ trợ truy vết khi có khiếu nại hoặc nhầm lẫn.
+Nên lưu lại ai xác nhận hay hủy và làm lúc nào, sau này có khiếu nại hay nhầm lẫn thì còn tra được.
 
-**[Cần xác nhận]** Lễ tân có được đổi ngày/giờ lịch hẹn hay chỉ được xác nhận/hủy? Đề bài có nêu tình huống bệnh nhân gọi điện đổi lịch nhưng chức năng chỉ ghi xác nhận hoặc hủy hộ; chưa rõ đổi lịch là hủy rồi đặt lịch mới (ai đặt?) hay sửa trực tiếp.
+Không sửa thẳng ngày giờ. Đổi lịch là hủy lịch cũ rồi đặt lịch mới: lễ tân hủy hộ, bệnh nhân tự đặt lại trên web. Vậy là đúng phạm vi đề (chỉ xác nhận hoặc hủy hộ), còn thời gian thì làm thêm chức năng lễ tân đặt hộ.
+
+Lịch đã tự xác nhận, nên “xác nhận hộ” dùng để ghi nhận bệnh nhân sẽ đến: lễ tân gọi nhắc lịch rồi bấm xác nhận (lưu ai bấm, lúc nào, trạng thái lịch vẫn giữ nguyên).
 
 ---
 
 ### NV-09 — Bác sĩ theo dõi lịch và hoàn tất buổi khám
 
-**Mục tiêu:** Bác sĩ nắm được lịch làm việc và danh sách bệnh nhân cần tiếp nhận, sau đó cập nhật lịch đã khám xong.
+**Mục tiêu:** Bác sĩ biết lịch của mình, hôm nay khám ai, khám xong thì đánh dấu.
 
 **Tác nhân chính:** Bác sĩ.
 
@@ -479,28 +475,28 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 `NV-09 → F-15 Danh sách bệnh nhân trong ngày → Xem danh sách / Xem thông tin liên hệ`
 
-`NV-09 → F-16 Hoàn tất lịch khám → Mở lịch hẹn / Đánh dấu đã khám xong`
+`NV-09 → F-16 Hoàn tất lịch khám → Mở lịch hẹn / Đánh dấu đã khám xong / Đánh dấu khác hẹn và ghi lý do`
 
 **Luồng chính:**
 
 1. Bác sĩ đăng nhập.
-2. Bác sĩ xem lịch làm việc theo tuần/tháng hoặc lịch trong ngày.
-3. Hệ thống hiển thị danh sách bệnh nhân đã đặt lịch với bác sĩ trong ngày.
-4. Bác sĩ xem thông tin liên hệ cần thiết để tiếp nhận bệnh nhân.
-5. Sau khi buổi khám diễn ra, bác sĩ mở lịch hẹn tương ứng.
-6. Bác sĩ đánh dấu lịch hẹn “đã khám xong”.
-7. Hệ thống cập nhật trạng thái lịch hẹn.
-8. Lịch hẹn đã hoàn tất có thể trở thành điều kiện để bệnh nhân gửi đánh giá.
+2. Xem lịch theo tuần, tháng hoặc trong ngày.
+3. Hệ thống hiện danh sách bệnh nhân đặt lịch hôm đó.
+4. Bác sĩ xem thông tin liên hệ khi cần.
+5. Khám xong thì mở lịch của bệnh nhân đó.
+6. Bấm “đã khám xong”.
+7. Hệ thống đổi trạng thái lịch.
+8. Lịch đã khám xong thì bệnh nhân mới đánh giá được.
 
-**Ngoại lệ:** Bác sĩ thao tác vào lịch không thuộc mình; lịch đã bị hủy; lịch đã được đánh dấu hoàn tất trước đó.
+**Không làm được khi:** lịch không phải của mình; lịch đã hủy; lịch đã đánh dấu xong rồi.
 
-**[Cần xác nhận]** Có cần trạng thái “bệnh nhân không đến” (no-show) hay không? Đề bài chưa nêu. Không nên tự thêm trạng thái này nếu chưa có yêu cầu.
+Bệnh nhân không đến đúng ngày hẹn, hoặc đến khác ngày (sớm hay muộn), thì bác sĩ chọn “khác hẹn” và ghi lý do. Chỉ xét ngày, không xét giờ: đến đúng ngày trong giờ làm việc là đúng hẹn. Đến khám khác ngày thì đóng tiền khám lại tại quầy, hệ thống chỉ ghi dấu cần thu, không thanh toán online. Khám xong thì chuyển sang “đã khám xong”, lý do và dấu thu phí vẫn giữ. Nếu khám sớm hơn ngày hẹn thì ca ở ngày hẹn cũ được mở lại.
 
 ---
 
 ### NV-10 — Bệnh nhân đánh giá bác sĩ sau khi khám
 
-**Mục tiêu:** Ghi nhận trải nghiệm của bệnh nhân sau khi buổi khám hoàn tất.
+**Mục tiêu:** Bệnh nhân nói lại cảm nhận sau khi khám.
 
 **Tác nhân chính:** Bệnh nhân.
 
@@ -510,25 +506,25 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 
 **Luồng chính:**
 
-1. Bệnh nhân mở lịch hẹn đã qua.
-2. Hệ thống kiểm tra lịch có trạng thái đã khám xong.
-3. Bệnh nhân chọn điểm đánh giá.
-4. Bệnh nhân nhập bình luận (nếu có/được yêu cầu).
-5. Bệnh nhân gửi đánh giá.
-6. Hệ thống lưu đánh giá gắn với bác sĩ và lịch hẹn liên quan.
-7. Đánh giá có thể được hiển thị trong hồ sơ bác sĩ.
+1. Bệnh nhân mở một lịch đã qua.
+2. Hệ thống kiểm tra lịch đó đã khám xong chưa.
+3. Bệnh nhân chọn điểm.
+4. Viết bình luận (không bắt buộc).
+5. Gửi.
+6. Hệ thống lưu đánh giá theo bác sĩ và lịch hẹn đó.
+7. Đánh giá có thể hiện trên hồ sơ bác sĩ.
 
-**Điều kiện:** Chỉ cho phép đánh giá sau khi khám xong theo yêu cầu đề bài.
+**Điều kiện:** đề yêu cầu khám xong mới được đánh giá.
 
-**[Đề xuất phân tích]** Mỗi lịch hẹn chỉ nên có một đánh giá hợp lệ để tránh gửi đánh giá lặp cho cùng một lần khám.
+Mỗi lịch hẹn chỉ đánh giá một lần, tránh một lần khám mà chấm nhiều lần.
 
-**[Cần xác nhận]** Thang điểm rating là 1–5 sao hay thang điểm khác? Bệnh nhân có được sửa/xóa đánh giá sau khi gửi không? Đề bài chưa quy định.
+Chấm 1–5 sao, bình luận không bắt buộc. Gửi rồi thì không sửa, không xóa.
 
 ---
 
 ### NV-11 — Admin/Lễ tân quản lý dữ liệu bác sĩ và chuyên khoa
 
-**Mục tiêu:** Đảm bảo dữ liệu danh mục và hồ sơ bác sĩ có thể được tạo mới, cập nhật và duy trì tập trung.
+**Mục tiêu:** Thông tin bác sĩ và chuyên khoa được thêm, sửa, giữ ở một nơi.
 
 **Tác nhân chính:** Admin/Lễ tân.
 
@@ -541,29 +537,29 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 **Luồng quản lý bác sĩ:**
 
 1. Admin/Lễ tân mở danh sách bác sĩ.
-2. Chọn thêm mới hoặc cập nhật bác sĩ.
-3. Nhập/cập nhật thông tin hồ sơ và chuyên khoa liên quan.
+2. Bấm thêm mới hoặc chọn bác sĩ cần sửa.
+3. Nhập thông tin hồ sơ và chuyên khoa.
 4. Hệ thống kiểm tra dữ liệu.
-5. Hệ thống lưu và cập nhật thông tin được hiển thị cho bệnh nhân.
+5. Lưu lại, bệnh nhân thấy thông tin mới.
 
-**[Đề xuất phân tích]** Bác sĩ không tự đăng ký. Admin/Lễ tân tạo tài khoản bác sĩ cùng lúc với hồ sơ; tài khoản Admin/Lễ tân được tạo sẵn bằng seed data.
+Bác sĩ không tự đăng ký. Khi thêm bác sĩ thì Admin/Lễ tân tạo luôn tài khoản. Còn tài khoản Admin/Lễ tân thì tạo sẵn bằng seed data.
 
 **Luồng quản lý chuyên khoa:**
 
 1. Admin/Lễ tân mở danh sách chuyên khoa.
-2. Thêm mới hoặc cập nhật thông tin chuyên khoa.
-3. Hệ thống lưu dữ liệu.
-4. Danh mục chuyên khoa được sử dụng trong lọc bác sĩ và quản lý hồ sơ bác sĩ.
+2. Thêm mới hoặc sửa.
+3. Hệ thống lưu lại.
+4. Danh sách này dùng để lọc bác sĩ và gắn vào hồ sơ bác sĩ.
 
-**Lưu ý:** Đề bài yêu cầu CRUD bác sĩ và CRUD chuyên khoa. Trong hệ thống có lịch sử lịch hẹn, việc xóa vật lý bác sĩ/chuyên khoa có thể làm mất liên kết dữ liệu cũ.
+**Lưu ý:** Đề yêu cầu CRUD cả bác sĩ lẫn chuyên khoa. Nhưng nếu đã có lịch hẹn mà xóa hẳn thì dữ liệu cũ bị đứt liên kết.
 
-**[Đề xuất phân tích]** Cân nhắc chức năng ngừng hoạt động/ẩn khỏi tìm kiếm thay vì xóa vật lý khi hồ sơ đã có lịch hẹn. Đây là quyết định thiết kế cần được nhóm thống nhất.
+Bác sĩ đã có lịch hẹn thì chỉ ẩn (ngừng hoạt động), chưa có lịch nào mới xóa hẳn. Nếu còn lịch sắp tới thì phải hủy hết rồi mới ẩn được. Chuyên khoa đang có bác sĩ cũng chỉ ẩn.
 
 ---
 
 ### NV-12 — Thống kê hoạt động phòng khám
 
-**Mục tiêu:** Cung cấp số liệu tổng quan để Admin/Lễ tân theo dõi hoạt động đặt lịch.
+**Mục tiêu:** Cho Admin/Lễ tân xem số liệu chung về việc đặt lịch.
 
 **Tác nhân chính:** Admin/Lễ tân. **Người hưởng lợi:** Quản lý phòng khám.
 
@@ -576,20 +572,20 @@ Sơ đồ mô tả luồng tổng quát. Việc lịch hẹn được xác nhậ
 **Luồng chính:**
 
 1. Admin/Lễ tân mở trang thống kê.
-2. Hệ thống truy vấn dữ liệu lịch hẹn theo khoảng thời gian hoặc ngày được chọn (nếu có bộ lọc).
-3. Hệ thống tổng hợp số lịch hẹn mỗi ngày.
-4. Hệ thống tổng hợp số lượt đặt theo từng bác sĩ.
-5. Hệ thống hiển thị số liệu để nhân viên/Quản lý theo dõi.
+2. Hệ thống lấy dữ liệu lịch hẹn theo ngày hoặc khoảng thời gian đã chọn (nếu có lọc).
+3. Đếm số lịch mỗi ngày.
+4. Đếm số lượt đặt của từng bác sĩ.
+5. Hiện số liệu ra cho nhân viên và quản lý xem.
 
-**Căn cứ:** Đề bài yêu cầu thống kê số lịch hẹn/ngày và bác sĩ được đặt nhiều nhất.
+**Theo đề:** thống kê số lịch hẹn/ngày và bác sĩ được đặt nhiều nhất.
 
-**[Cần xác nhận]** “Số lịch hẹn” được tính theo tổng lịch được tạo hay chỉ lịch đã xác nhận? Lịch đã hủy có được tính không? “Bác sĩ được đặt nhiều nhất” tính theo tổng lượt đặt, lượt đã hoàn tất hay lượt không bị hủy? Cần thống nhất định nghĩa KPI trước khi triển khai.
+Số lịch hẹn mỗi ngày đếm theo ngày khám, không tính lịch đã hủy. Bác sĩ được đặt nhiều nhất cũng đếm các lịch chưa hủy (gồm cả đã khám xong).
 
 ---
 
 ## 7. Danh mục tính năng tổng hợp
 
-Bảng dưới đây là danh sách tính năng đã được gom nhóm từ các nghiệp vụ ở trên. Một tính năng có thể phục vụ nhiều nghiệp vụ.
+Bảng này gom lại các tính năng ở trên. Có tính năng dùng cho nhiều nghiệp vụ.
 
 | Mã tính năng | Tên tính năng | Nhóm sử dụng | Các chức năng chính | Nghiệp vụ liên quan |
 |---|---|---|---|---|
@@ -608,7 +604,7 @@ Bảng dưới đây là danh sách tính năng đã được gom nhóm từ cá
 | F-13 | Hỗ trợ xử lý lịch hẹn | Admin/Lễ tân | Xác nhận hoặc hủy lịch hộ bệnh nhân | NV-08 |
 | F-14 | Lịch làm việc của bác sĩ | Bác sĩ | Xem lịch tuần/tháng/ngày | NV-09 |
 | F-15 | Danh sách bệnh nhân trong ngày | Bác sĩ | Xem danh sách đặt lịch và thông tin liên hệ | NV-09 |
-| F-16 | Hoàn tất lịch khám | Bác sĩ | Đánh dấu lịch hẹn đã khám xong | NV-09 |
+| F-16 | Hoàn tất lịch khám | Bác sĩ | Đánh dấu đã khám xong hoặc khác hẹn | NV-09 |
 | F-17 | Đánh giá bác sĩ | Bệnh nhân | Rating, comment sau khi khám xong | NV-10 |
 | F-18 | Quản lý bác sĩ | Admin/Lễ tân | CRUD hồ sơ bác sĩ và thông tin chuyên khoa liên quan | NV-11 |
 | F-19 | Quản lý chuyên khoa | Admin/Lễ tân | CRUD chuyên khoa | NV-11 |
@@ -648,7 +644,7 @@ F-06 Quản lý lịch làm việc
 
 ## 8. Ma trận liên kết nghiệp vụ → tính năng → chức năng
 
-Đây là phần truy vết quan trọng để bảo đảm mọi nghiệp vụ đều được chuyển thành chức năng cụ thể và có thể kiểm tra khi triển khai.
+Bảng này để dò lại xem nghiệp vụ nào cũng đã có chức năng tương ứng, sau này làm xong thì kiểm tra theo đây.
 
 | Nghiệp vụ | Chuỗi tính năng | Chức năng/thao tác tiêu biểu | Đầu ra nghiệp vụ |
 |---|---|---|---|
@@ -660,7 +656,7 @@ F-06 Quản lý lịch làm việc
 | NV-06 Đặt lịch khám | F-08 → F-09 | Chọn slot → Xem tóm tắt → Kiểm tra lại slot → Xác nhận | Lịch hẹn được tạo |
 | NV-07 Theo dõi/hủy lịch | F-10 → F-11 | Xem lịch sắp tới/đã qua → Xem trạng thái → Kiểm tra hạn → Hủy lịch | Lịch hẹn được quản lý đúng trạng thái |
 | NV-08 Admin điều phối lịch | F-12 → F-13 | Xem toàn bộ lịch → Lọc → Chọn lịch → Xác nhận/hủy hộ | Dữ liệu lịch hẹn được nhân viên xử lý |
-| NV-09 Bác sĩ thực hiện lịch | F-14 → F-15 → F-16 | Xem lịch → Xem bệnh nhân trong ngày → Đánh dấu đã khám xong | Lịch hẹn được hoàn tất |
+| NV-09 Bác sĩ thực hiện lịch | F-14 → F-15 → F-16 | Xem lịch → Xem bệnh nhân trong ngày → Đánh dấu khám xong hoặc khác hẹn | Lịch hẹn được hoàn tất |
 | NV-10 Đánh giá | F-17 → F-04 | Chọn lịch đã xong → Nhập rating/comment → Gửi → Hiển thị trong hồ sơ | Đánh giá gắn với lần khám |
 | NV-11 Quản lý danh mục | F-19 → F-18 | CRUD chuyên khoa → CRUD bác sĩ → Cập nhật dữ liệu hiển thị | Danh mục và hồ sơ bác sĩ được duy trì |
 | NV-12 Thống kê | F-20 → F-21 | Chọn phạm vi → Tổng hợp lịch/ngày → Tổng hợp lượt đặt/bác sĩ | Số liệu hỗ trợ vận hành |
@@ -671,159 +667,161 @@ F-06 Quản lý lịch làm việc
 
 `F-19 Quản lý chuyên khoa → F-18 Quản lý bác sĩ → F-06 Bác sĩ thiết lập lịch → F-07 Chặn giờ nghỉ → F-08 Tra cứu lịch trống → F-09 Đặt lịch khám`.
 
-Ý nghĩa: Nếu chưa có chuyên khoa/bác sĩ, bệnh nhân không có dữ liệu để tìm; nếu bác sĩ chưa cấu hình lịch, hệ thống không có nguồn giờ trống; nếu không đồng bộ giờ nghỉ và lịch đã đặt, hệ thống có thể hiển thị slot không hợp lệ.
+Tại sao đi theo thứ tự này: chưa có chuyên khoa, bác sĩ thì bệnh nhân không có gì để tìm; bác sĩ chưa cài lịch thì không có giờ trống; giờ nghỉ và lịch đã đặt không khớp thì sẽ hiện nhầm ca.
 
 **Chuỗi B — Bệnh nhân tự đặt và theo dõi lịch**
 
 `F-01 Đăng nhập → F-02 Hồ sơ → F-03 Tìm bác sĩ → F-04 Xem hồ sơ → F-08 Xem lịch trống → F-09 Đặt lịch → F-10 Xem lịch của tôi → F-11 Hủy lịch (nếu cần)`.
 
-Ý nghĩa: Đây là hành trình cốt lõi của bệnh nhân trên hệ thống.
+Đây là đường đi chính của bệnh nhân trên web.
 
 **Chuỗi C — Từ lịch hẹn đến hoàn tất và phản hồi**
 
 `F-09 Đặt lịch → F-12 Admin giám sát (nếu cần) → F-14 Bác sĩ xem lịch → F-15 Xem bệnh nhân trong ngày → F-16 Đánh dấu đã khám xong → F-17 Bệnh nhân đánh giá`.
 
-Ý nghĩa: Lịch hẹn không kết thúc ở thao tác đặt; cần có bước thực hiện và hoàn tất để kích hoạt đánh giá sau khám.
+Đặt lịch chưa phải là xong, phải khám rồi đánh dấu hoàn tất thì mới đánh giá được.
 
 **Chuỗi D — Nhân viên hỗ trợ lịch hẹn**
 
 `F-12 Xem toàn bộ lịch → Lọc theo bác sĩ/ngày/trạng thái → F-13 Xác nhận hoặc hủy hộ → F-10/F-14 Các bên xem trạng thái cập nhật`.
 
-Ý nghĩa: Hỗ trợ tình huống bệnh nhân liên hệ phòng khám thay vì tự thao tác trên ứng dụng.
+Dành cho trường hợp bệnh nhân gọi tới phòng khám thay vì tự làm trên web.
 
 **Chuỗi E — Định hướng khi bệnh nhân chưa biết chuyên khoa**
 
 `F-05 Nhập triệu chứng → AI gợi ý chuyên khoa + disclaimer → F-03 Xem bác sĩ theo chuyên khoa → F-04 Xem hồ sơ → F-08/F-09 Đặt lịch`.
 
-Ý nghĩa: AI chỉ là bước hỗ trợ khám phá; quyết định chọn bác sĩ và đặt lịch vẫn thuộc bệnh nhân.
+AI chỉ giúp bước tìm khoa, chọn bác sĩ và đặt lịch vẫn là bệnh nhân tự quyết.
 
 ---
 
 ## 9. Trạng thái và vòng đời lịch hẹn
 
-Đề bài đề cập lịch hẹn có trạng thái, bệnh nhân xem lịch sắp tới/đã qua, Admin/Lễ tân xác nhận hoặc hủy, bác sĩ đánh dấu đã khám xong. Đề bài **không liệt kê đầy đủ tên trạng thái hoặc quy tắc chuyển trạng thái**.
+Đề có nói lịch hẹn có trạng thái, bệnh nhân xem lịch sắp tới/đã qua, Admin/Lễ tân xác nhận hoặc hủy, bác sĩ đánh dấu đã khám xong. Nhưng đề **không liệt kê đủ tên trạng thái và cách chuyển**.
 
-### 9.1. Bộ trạng thái tối thiểu đề xuất
+### 9.1. Các trạng thái
 
-| Trạng thái đề xuất | Ý nghĩa | Sự kiện có thể dẫn đến trạng thái |
+| Trạng thái | Ý nghĩa | Sự kiện có thể dẫn đến trạng thái |
 |---|---|---|
-| Pending / Chờ xác nhận | Lịch được tạo nhưng chưa được xác nhận theo quy trình thủ công | Bệnh nhân gửi yêu cầu đặt lịch, nếu phòng khám áp dụng duyệt thủ công |
-| Confirmed / Đã xác nhận | Lịch hẹn được chấp nhận | Hệ thống tự xác nhận hoặc Admin/Lễ tân xác nhận |
+| Confirmed / Đã xác nhận | Lịch hẹn có hiệu lực | Bệnh nhân đặt lịch thành công, hệ thống tự xác nhận |
 | Cancelled / Đã hủy | Lịch hẹn không còn hiệu lực | Bệnh nhân hủy hợp lệ hoặc Admin/Lễ tân hủy |
+| OffSchedule / Khác hẹn | Không đến đúng ngày hẹn | Bác sĩ chọn và ghi lý do |
 | Completed / Đã khám xong | Buổi khám đã hoàn tất | Bác sĩ đánh dấu đã khám xong |
 
-**Lưu ý:** Nếu nhóm chọn cơ chế tự xác nhận, có thể không cần trạng thái Pending trong luồng thông thường. Tên trạng thái tiếng Anh/tiếng Việt có thể thay đổi; điều quan trọng là định nghĩa chuyển trạng thái nhất quán.
+Đặt là tự xác nhận nên không có trạng thái chờ duyệt. Tên trạng thái để tiếng Anh hay tiếng Việt cũng được.
 
-### 9.2. Sơ đồ vòng đời đề xuất
+### 9.2. Sơ đồ vòng đời
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: Tạo lịch (nếu cần duyệt)
-    [*] --> Confirmed: Tạo lịch và tự xác nhận
-    Pending --> Confirmed: Admin/Lễ tân xác nhận
-    Pending --> Cancelled: Bệnh nhân hủy hợp lệ / Admin hủy
+    [*] --> Confirmed: Đặt lịch thành công
     Confirmed --> Cancelled: Bệnh nhân hủy hợp lệ / Admin hủy
     Confirmed --> Completed: Bác sĩ đánh dấu đã khám xong
+    Confirmed --> OffSchedule: Không đến đúng ngày hẹn
+    OffSchedule --> Completed: Bác sĩ khám xong
+    OffSchedule --> [*]
     Cancelled --> [*]
     Completed --> [*]
 ```
 
-Không nên cho phép chuyển từ `Cancelled` sang `Completed`, hoặc từ `Completed` sang `Cancelled`, trừ khi nhóm có quy trình sửa sai riêng. Đây là **[Đề xuất phân tích]** để hạn chế thay đổi trạng thái không hợp lý.
+Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, để trạng thái không bị đổi lung tung.
 
 ### 9.3. Phân biệt trạng thái với nhóm hiển thị
 
-- **Sắp tới/Đã qua** là cách phân nhóm theo thời gian so với hiện tại, không nhất thiết là trạng thái nghiệp vụ.
-- **Đã xác nhận/Đã hủy/Đã khám xong/Chờ xác nhận** là trạng thái của lịch hẹn.
-- Một lịch có giờ khám trong quá khứ nhưng chưa được bác sĩ cập nhật hoàn tất không tự động đồng nghĩa với `Completed`.
+- **Sắp tới/Đã qua** chỉ là cách chia theo thời gian, không phải trạng thái.
+- **Đã xác nhận/Đã hủy/Khác hẹn/Đã khám xong** mới là trạng thái của lịch.
+- Lịch đã qua giờ mà bác sĩ chưa đánh dấu thì vẫn chưa tính là `Completed`.
 
 ---
 
 ## 10. Quy tắc nghiệp vụ tổng hợp
 
-| Mã | Quy tắc | Căn cứ/phân loại |
-|---|---|---|
-| BR-01 | Bệnh nhân cần đăng nhập để thực hiện các thao tác đặt và quản lý lịch cá nhân | [Đề xuất phân tích] từ quy trình tài khoản và đặt lịch |
-| BR-02 | Hồ sơ bệnh nhân tối thiểu cần các trường họ tên, số điện thoại, ngày sinh | [Yêu cầu đề bài] |
-| BR-03 | Bệnh nhân tìm bác sĩ thông qua chuyên khoa | [Yêu cầu đề bài] |
-| BR-04 | Hồ sơ bác sĩ cần cung cấp ít nhất thông tin kinh nghiệm và đánh giá để bệnh nhân tham khảo | [Yêu cầu đề bài] |
-| BR-05 | Slot khả dụng là khung giờ thuộc lịch làm việc, chưa bị chặn, chưa có người đặt và chưa qua giờ hiện tại | [Đề xuất phân tích] để bảo đảm logic lịch |
-| BR-06 | Thời lượng slot có thể cấu hình; ví dụ đề bài là 30 phút | [Yêu cầu đề bài] về ví dụ; giá trị mặc định cần xác nhận |
-| BR-07 | Bác sĩ có thể chặn khung giờ khi nghỉ đột xuất | [Yêu cầu đề bài] |
-| BR-08 | Khi đặt lịch, backend phải xác minh slot vẫn còn khả dụng tại thời điểm ghi nhận | [Đề xuất phân tích] để chống đặt trùng |
-| BR-09 | Bệnh nhân chỉ được hủy trước thời gian tối thiểu; đề bài lấy ví dụ 2 tiếng | [Yêu cầu đề bài] về nguyên tắc và ví dụ; con số chính thức cần xác nhận |
-| BR-10 | Admin/Lễ tân có thể xem toàn bộ lịch và lọc theo bác sĩ/ngày/trạng thái | [Yêu cầu đề bài] |
-| BR-11 | Admin/Lễ tân có thể xác nhận hoặc hủy lịch hộ bệnh nhân | [Yêu cầu đề bài] |
-| BR-12 | Bác sĩ chỉ đánh dấu lịch thuộc phạm vi mình phụ trách là đã khám xong | [Đề xuất phân tích] về phân quyền |
-| BR-13 | Bệnh nhân chỉ đánh giá sau khi lịch hẹn đã được đánh dấu đã khám xong | [Yêu cầu đề bài] |
-| BR-14 | Đánh giá gồm rating và comment | [Yêu cầu đề bài] |
-| BR-15 | Kết quả AI chỉ gợi ý chuyên khoa, không được trình bày như chẩn đoán y khoa | [Yêu cầu đề bài] |
-| BR-16 | Thống kê phải có số lịch hẹn theo ngày và bác sĩ được đặt nhiều nhất | [Yêu cầu đề bài] |
-| BR-17 | Phải xác định chính sách xác nhận lịch và cách tính KPI trước khi chốt logic thống kê | [Cần xác nhận] |
-| BR-18 | Chỉ bệnh nhân được tự đăng ký; tài khoản bác sĩ do Admin/Lễ tân tạo | [Đề xuất phân tích] về phân quyền |
+| Mã | Quy tắc |
+|---|---|
+| BR-01 | Bệnh nhân cần đăng nhập để thực hiện các thao tác đặt và quản lý lịch cá nhân |
+| BR-02 | Hồ sơ bệnh nhân tối thiểu cần các trường họ tên, số điện thoại, ngày sinh |
+| BR-03 | Bệnh nhân tìm bác sĩ thông qua chuyên khoa |
+| BR-04 | Hồ sơ bác sĩ cần cung cấp ít nhất thông tin kinh nghiệm và đánh giá để bệnh nhân tham khảo |
+| BR-05 | Slot khả dụng là khung giờ thuộc lịch làm việc, chưa bị chặn, chưa có người đặt và chưa qua giờ hiện tại |
+| BR-06 | Thời lượng slot cấu hình được, mặc định 30 phút |
+| BR-07 | Bác sĩ có thể chặn khung giờ khi nghỉ đột xuất |
+| BR-08 | Khi đặt lịch, backend phải xác minh slot vẫn còn khả dụng tại thời điểm ghi nhận |
+| BR-09 | Bệnh nhân chỉ được hủy trước giờ khám ít nhất 2 tiếng |
+| BR-10 | Admin/Lễ tân có thể xem toàn bộ lịch và lọc theo bác sĩ/ngày/trạng thái |
+| BR-11 | Admin/Lễ tân có thể xác nhận hoặc hủy lịch hộ bệnh nhân |
+| BR-12 | Bác sĩ chỉ đánh dấu lịch thuộc phạm vi mình phụ trách là đã khám xong |
+| BR-13 | Bệnh nhân chỉ đánh giá sau khi lịch hẹn đã được đánh dấu đã khám xong |
+| BR-14 | Đánh giá gồm rating và comment |
+| BR-15 | Kết quả AI chỉ gợi ý chuyên khoa, không được trình bày như chẩn đoán y khoa |
+| BR-16 | Thống kê phải có số lịch hẹn theo ngày và bác sĩ được đặt nhiều nhất |
+| BR-17 | Thống kê đếm theo ngày khám, không tính lịch đã hủy |
+| BR-18 | Chỉ bệnh nhân được tự đăng ký; tài khoản bác sĩ do Admin/Lễ tân tạo |
+| BR-19 | Lịch được tự động xác nhận khi đặt; slot bị khóa ngay và chỉ mở lại khi lịch bị hủy hoặc đã khám sớm hơn ngày hẹn |
+| BR-20 | Không đến đúng ngày hẹn thì chuyển “khác hẹn” và ghi lý do; khám khác ngày thì thu thêm phí tại quầy; không xét giờ |
 
 ---
 
 ## 11. Ngoại lệ và tình huống cần kiểm soát
 
-| Tình huống | Rủi ro | Hướng xử lý đề xuất |
+| Tình huống | Rủi ro | Cách xử lý |
 |---|---|---|
-| Hai bệnh nhân cùng chọn một slot | Đặt trùng lịch | Kiểm tra lại ở backend và bảo đảm ghi nhận đặt lịch không tạo hai lịch cùng slot |
-| Bác sĩ chặn giờ sau khi slot đã có lịch | Lịch hẹn xung đột với giờ nghỉ | Cảnh báo và yêu cầu xử lý lịch hiện hữu trước khi hoàn tất chặn giờ |
-| Bệnh nhân hủy sát giờ khám | Không tuân thủ chính sách hủy | Kiểm tra ngưỡng hủy ở backend; hiển thị rõ lý do không thể hủy |
-| Admin/Lễ tân hủy lịch hộ | Bệnh nhân/bác sĩ không biết lịch đã thay đổi | Cập nhật trạng thái tập trung; cân nhắc bổ sung thông báo ở phạm vi mở rộng |
-| Bác sĩ hoặc chuyên khoa bị xóa nhưng đã có lịch cũ | Mất liên kết lịch sử | Ưu tiên ngừng hoạt động/ẩn thay vì xóa vật lý, sau khi nhóm thống nhất |
-| Bác sĩ đánh dấu nhầm lịch đã khám xong | Kích hoạt đánh giá sai thời điểm | Giới hạn quyền theo bác sĩ và cân nhắc xác nhận thao tác |
-| Bệnh nhân gửi đánh giá nhiều lần | Sai lệch dữ liệu đánh giá | Ràng buộc một đánh giá cho một lịch hẹn, nếu nhóm chọn quy tắc này |
-| AI trả về kết quả rỗng hoặc không phù hợp | Bệnh nhân hiểu sai hoặc không có hướng tìm | Hiển thị thông báo không đủ cơ sở gợi ý; cho phép quay lại tìm chuyên khoa thủ công |
-| AI hoặc dịch vụ ngoài bị lỗi | Không sử dụng được gợi ý AI | Không chặn chức năng tìm bác sĩ thông thường; hiển thị lỗi thân thiện |
-| Thông tin liên hệ bệnh nhân bị truy cập sai quyền | Lộ dữ liệu cá nhân | Kiểm soát quyền truy cập API, chỉ hiển thị cho đúng vai trò/phạm vi |
+| Hai bệnh nhân cùng chọn một slot | Đặt trùng lịch | Backend kiểm tra lại, không để một ca có hai lịch |
+| Bác sĩ chặn giờ sau khi slot đã có lịch | Lịch hẹn đụng giờ nghỉ | Cảnh báo, xử lý xong lịch đó mới cho chặn |
+| Bệnh nhân hủy sát giờ khám | Sai quy định hủy | Backend kiểm tra thời hạn, báo rõ vì sao không hủy được |
+| Admin/Lễ tân hủy lịch hộ | Bệnh nhân, bác sĩ không biết lịch đã đổi | Trạng thái cập nhật chung một chỗ, sau này có thể thêm thông báo |
+| Bác sĩ hoặc chuyên khoa bị xóa nhưng đã có lịch cũ | Mất liên kết lịch sử | Đã có lịch thì ẩn, không xóa hẳn |
+| Bác sĩ đánh dấu nhầm lịch đã khám xong | Đánh giá được mở sai lúc | Chỉ đúng bác sĩ mới đánh dấu được, hỏi lại trước khi lưu |
+| Bệnh nhân gửi đánh giá nhiều lần | Điểm đánh giá bị sai | Mỗi lịch chỉ một đánh giá |
+| AI trả về kết quả rỗng hoặc không phù hợp | Bệnh nhân hiểu sai hoặc không biết tìm đâu | Báo là chưa đủ thông tin để gợi ý, cho tự chọn chuyên khoa |
+| AI hoặc dịch vụ ngoài bị lỗi | Không gợi ý được | Vẫn tìm bác sĩ bình thường, chỉ báo lỗi nhẹ nhàng |
+| Thông tin liên hệ bệnh nhân bị truy cập sai quyền | Lộ dữ liệu cá nhân | API kiểm tra quyền, ai được xem mới cho xem |
 
 ---
 
 ## 12. Yêu cầu phi chức năng và chất lượng hệ thống
 
-Các yêu cầu dưới đây là đề xuất chất lượng cần cân nhắc khi triển khai; đề bài không cung cấp chỉ tiêu định lượng cụ thể.
+Đề không đưa con số cụ thể nào, mình để ý mấy điểm này cho chắc.
 
 | Nhóm | Yêu cầu/định hướng |
 |---|---|
-| Bảo mật và phân quyền | Mật khẩu phải được lưu dưới dạng đã băm; xác thực và kiểm tra quyền ở backend; không cho người dùng truy cập dữ liệu ngoài phạm vi vai trò |
-| Bảo vệ dữ liệu cá nhân | Họ tên, số điện thoại, ngày sinh và mô tả triệu chứng cần được xem là dữ liệu cần bảo vệ; chỉ thu thập và hiển thị đúng mục đích |
-| Toàn vẹn dữ liệu | Không cho phép đặt trùng slot; cập nhật lịch hẹn và trạng thái slot nhất quán; tránh mất liên kết khi quản lý bác sĩ/chuyên khoa |
-| Tính sẵn sàng | Nếu AI lỗi, các chức năng tìm bác sĩ và đặt lịch cốt lõi vẫn nên hoạt động |
-| Khả dụng | Luồng đặt lịch nên rõ ràng, ít bước; lịch tuần/tháng dễ quan sát; trạng thái lịch dùng nhãn dễ hiểu |
-| Khả năng tương thích | Giao diện cần hoạt động trên các trình duyệt và kích thước màn hình mục tiêu của đồ án |
-| Khả năng bảo trì | REST API có cấu trúc rõ, phân tách nghiệp vụ theo module; dùng Prisma để quản lý truy cập dữ liệu theo thiết kế nhóm |
-| Triển khai | Đóng gói bằng Docker và triển khai Cloud theo định hướng đề bài |
-| Truy vết | Nên ghi nhận các thao tác vận hành quan trọng như Admin xác nhận/hủy lịch và bác sĩ hoàn tất lịch |
+| Bảo mật và phân quyền | Mật khẩu phải băm trước khi lưu; đăng nhập và quyền kiểm tra ở backend; không ai xem được dữ liệu ngoài quyền của mình |
+| Bảo vệ dữ liệu cá nhân | Họ tên, số điện thoại, ngày sinh, triệu chứng là dữ liệu riêng tư; chỉ lấy và hiện khi thật sự cần |
+| Toàn vẹn dữ liệu | Không đặt trùng ca; lịch hẹn và ca khám phải khớp nhau; sửa bác sĩ, chuyên khoa không làm đứt dữ liệu cũ |
+| Tính sẵn sàng | AI có lỗi thì tìm bác sĩ và đặt lịch vẫn chạy |
+| Khả dụng | Đặt lịch ít bước, dễ hiểu; lịch tuần/tháng dễ nhìn; tên trạng thái rõ ràng |
+| Khả năng tương thích | Chạy được trên các trình duyệt và cỡ màn hình mà đồ án nhắm tới |
+| Khả năng bảo trì | REST API viết rõ ràng, chia module theo nghiệp vụ; truy cập dữ liệu qua Prisma |
+| Triển khai | Đóng gói bằng Docker, deploy lên cloud như đề yêu cầu |
+| Truy vết | Nên lưu lại các thao tác quan trọng như xác nhận, hủy lịch và đánh dấu khám xong |
 
 ---
 
-## 13. Các câu hỏi nghiệp vụ cần chốt trước khi thiết kế chi tiết
+## 13. Mấy chỗ đề không nói rõ
 
-Đây là các điểm đề bài chưa mô tả đủ để nhóm có thể tự động quyết định mà không ghi nhận giả định.
+Đề không nói mấy chỗ này nên mình tự chọn cách làm:
 
-| Mã | Câu hỏi cần chốt | Vì sao quan trọng | Đề xuất mặc định để thảo luận |
+| Mã | Câu hỏi | Vì sao quan trọng | Mình làm |
 |---|---|---|---|
-| Q-01 | Lịch sau khi bệnh nhân đặt được tự động xác nhận hay cần Admin/Lễ tân duyệt? | Quyết định trạng thái, màn hình và luồng xử lý | Chọn một chính sách duy nhất cho MVP; nếu phòng khám nhỏ, có thể tự xác nhận và cho Admin quyền hủy khi cần |
-| Q-02 | Ngưỡng hủy tối thiểu chính thức là bao lâu? Có đúng 2 tiếng không? | Quyết định điều kiện hủy | Dùng cấu hình, mặc định 2 giờ nếu nhóm cần một giá trị cụ thể |
-| Q-03 | Bệnh nhân có được đổi lịch hay chỉ hủy rồi đặt lịch mới? | Ảnh hưởng nghiệp vụ và API | MVP có thể chỉ hỗ trợ hủy và đặt lịch mới vì đề bài chưa yêu cầu đổi lịch |
-| Q-04 | Lịch làm việc là mẫu lặp hằng tuần hay cấu hình riêng từng ngày? | Ảnh hưởng cách lưu schedule và sinh slot | Hỗ trợ lịch tuần cơ bản và chặn giờ theo ngày |
-| Q-05 | Bác sĩ chặn giờ có thể chặn slot đã có người đặt không? | Tránh xung đột lịch | Không cho chặn trực tiếp; yêu cầu xử lý lịch hẹn hiện hữu trước |
-| Q-06 | Một bác sĩ có thể thuộc nhiều chuyên khoa không? | Ảnh hưởng mô hình dữ liệu và bộ lọc | MVP mỗi bác sĩ một chuyên khoa, giống sản phẩm – category ở CSC Shop (đề bài so sánh chuyên khoa với category) |
-| Q-07 | Rating dùng thang điểm nào? Có bắt buộc comment không? | Ảnh hưởng giao diện và validation | Có thể dùng thang 1–5; comment tùy chọn, nhưng cần được nhóm xác nhận |
-| Q-08 | Bệnh nhân được gửi một đánh giá cho mỗi lịch hay nhiều lần? | Tránh dữ liệu đánh giá trùng | Một đánh giá cho một lịch hẹn |
-| Q-09 | KPI “bác sĩ được đặt nhiều nhất” tính lịch đã tạo, đã xác nhận hay đã hoàn tất? | Bảo đảm thống kê có ý nghĩa | Hiển thị rõ định nghĩa; cân nhắc loại lịch đã hủy |
-| Q-10 | Admin và Lễ tân là một role hay hai role? | Ảnh hưởng phân quyền và giao diện quản trị | MVP có thể dùng chung role Admin/Receptionist như đề bài |
-| Q-11 | Có cần thông báo sau khi đặt/hủy/xác nhận lịch không? Qua kênh nào? | Ảnh hưởng tích hợp ngoài | Đề bài chưa yêu cầu; MVP có thể hiển thị kết quả trong ứng dụng |
-| Q-12 | AI dùng API bên ngoài hay mô hình/logic nội bộ? Nội dung triệu chứng có được lưu không? | Ảnh hưởng chi phí, bảo mật và triển khai | Chốt nhà cung cấp/giải pháp và chính sách dữ liệu trước khi tích hợp |
-| Q-13 | Có cần trạng thái bệnh nhân không đến khám (no-show) không? | Ảnh hưởng thống kê và vòng đời lịch | Chưa đưa vào MVP nếu chưa có yêu cầu |
-| Q-14 | Khi bác sĩ ngừng hoạt động, xử lý lịch tương lai đã đặt như thế nào? | Tránh lịch hẹn mất người phụ trách | Không cho ngừng hoạt động nếu chưa xử lý các lịch tương lai |
+| Q-01 | Lịch sau khi bệnh nhân đặt được tự động xác nhận hay cần Admin/Lễ tân duyệt? | Quyết định trạng thái, màn hình và luồng xử lý | Tự động xác nhận, khóa slot ngay khi đặt |
+| Q-02 | Phải hủy trước ít nhất bao lâu? Có đúng 2 tiếng không? | Quyết định khi nào được hủy | Cho cấu hình được, mặc định 2 giờ |
+| Q-03 | Bệnh nhân được đổi lịch hay phải hủy rồi đặt lại? | Ảnh hưởng nghiệp vụ và API | Bản đầu chỉ cần hủy rồi đặt lại, vì đề không yêu cầu đổi lịch |
+| Q-04 | Lịch làm việc lặp theo tuần hay cài riêng từng ngày? | Ảnh hưởng cách lưu lịch và tạo ca | Làm lịch theo tuần, cộng thêm khóa giờ theo ngày |
+| Q-05 | Bác sĩ có được khóa ca đã có người đặt không? | Tránh đụng lịch | Không cho, phải xử lý lịch đó trước |
+| Q-06 | Một bác sĩ có thể thuộc nhiều chuyên khoa không? | Ảnh hưởng database và bộ lọc | Bản đầu mỗi bác sĩ một khoa, giống sản phẩm – category ở CSC Shop (đề ví chuyên khoa như category) |
+| Q-07 | Chấm theo thang mấy điểm? Có bắt buộc viết bình luận không? | Ảnh hưởng giao diện và validate | Thang 1–5, bình luận không bắt buộc |
+| Q-08 | Mỗi lịch đánh giá một lần hay nhiều lần? | Tránh đánh giá trùng | Một lần |
+| Q-09 | “Bác sĩ được đặt nhiều nhất” tính lịch đã tạo, đã xác nhận hay đã khám xong? | Để con số thống kê có nghĩa | Tính mọi lịch chưa hủy, ghi rõ cách tính trên trang |
+| Q-10 | Admin và Lễ tân là một role hay hai? | Ảnh hưởng phân quyền và trang quản trị | Dùng chung một role như đề |
+| Q-11 | Đặt, hủy, xác nhận xong có cần gửi thông báo không? Gửi qua đâu? | Phải tích hợp thêm bên ngoài | Đề không yêu cầu, hiện kết quả trên web là đủ |
+| Q-12 | AI gọi API ngoài hay tự viết logic? Có lưu triệu chứng không? | Ảnh hưởng chi phí, bảo mật, deploy | Backend gọi API AI có sẵn (ví dụ Gemini hoặc Claude), key để trong .env; chỉ gửi triệu chứng và danh sách chuyên khoa, không lưu triệu chứng |
+| Q-13 | Bệnh nhân không đến hoặc đến khác ngày hẹn thì sao? | Ảnh hưởng thống kê và trạng thái lịch | Có trạng thái “khác hẹn”, chỉ xét ngày |
+| Q-14 | Bác sĩ nghỉ làm thì các lịch đã đặt sau đó xử lý sao? | Tránh lịch không có người khám | Xử lý hết lịch sắp tới rồi mới cho ngừng |
 
 ---
 
 ## 14. Gợi ý phân chia module để triển khai
 
-Có thể tổ chức backend/frontend theo các module nghiệp vụ sau. Đây là cách phân nhóm kỹ thuật đề xuất, không phải cấu trúc thư mục bắt buộc.
+Backend và frontend có thể chia module như bảng dưới. Đây là gợi ý, không bắt buộc đặt thư mục y vậy.
 
 | Module | Phạm vi | Tính năng chính |
 |---|---|---|
@@ -836,13 +834,13 @@ Có thể tổ chức backend/frontend theo các module nghiệp vụ sau. Đây
 | AI Recommendation | Gợi ý chuyên khoa | F-05 |
 | Admin & Analytics | Quản trị và báo cáo | F-12, F-13, F-18, F-19, F-20, F-21 |
 
-**Lưu ý khi thiết kế:** Một tính năng có thể được dùng ở nhiều màn hình và nhiều vai trò. Ví dụ, dữ liệu lịch hẹn thuộc module Appointment nhưng được hiển thị trong màn hình của Bệnh nhân, Bác sĩ và Admin/Lễ tân với phạm vi quyền khác nhau. Không nên tạo ba bộ dữ liệu lịch hẹn độc lập cho ba vai trò.
+**Lưu ý khi thiết kế:** Một tính năng có thể xuất hiện ở nhiều màn hình, cho nhiều vai trò. Ví dụ lịch hẹn thuộc module Appointment nhưng bệnh nhân, bác sĩ, Admin/Lễ tân đều thấy, mỗi người một phạm vi. Đừng tạo ba bộ dữ liệu lịch riêng cho ba vai trò.
 
 ---
 
-## 15. Thứ tự ưu tiên triển khai đề xuất
+## 15. Thứ tự làm
 
-Để tránh làm tính năng giao diện trước khi có nền dữ liệu nghiệp vụ, nên triển khai theo phụ thuộc:
+Nên làm phần dữ liệu trước rồi mới tới giao diện, theo thứ tự phụ thuộc:
 
 1. **Nền tảng:** Account, role, hồ sơ bệnh nhân, CRUD chuyên khoa và bác sĩ.
 2. **Nguồn lịch:** Lịch làm việc bác sĩ, sinh/tra cứu slot, chặn giờ.
@@ -851,51 +849,52 @@ Có thể tổ chức backend/frontend theo các module nghiệp vụ sau. Đây
 5. **Sau khám và quản trị:** Đánh giá, thống kê lịch hẹn và bác sĩ.
 6. **Tính năng hỗ trợ nâng cao:** Gợi ý chuyên khoa AI và xử lý các trường hợp lỗi/ngoại lệ.
 
-Nếu thời gian đồ án hạn chế, cần hoàn thiện và kiểm thử chuỗi **thiết lập giờ khám → xem slot → đặt lịch → bác sĩ hoàn tất → bệnh nhân đánh giá** trước khi đầu tư quá nhiều vào giao diện phụ hoặc tích hợp ngoài.
+Nếu không đủ thời gian, ưu tiên làm và test cho chạy được chuỗi **cài giờ khám → xem ca trống → đặt lịch → bác sĩ đánh dấu xong → bệnh nhân đánh giá**, rồi mới lo giao diện phụ và tích hợp bên ngoài.
 
-Gợi ý AI xếp cuối về thứ tự làm, nhưng nằm trong nhóm điểm của Bệnh nhân nên không bỏ được.
+Gợi ý AI làm sau cùng, nhưng nó nằm trong điểm phần Bệnh nhân nên không bỏ được.
 
 ---
 
 ## 16. Tiêu chí nghiệm thu nghiệp vụ ở mức tổng quan
 
-Các tiêu chí sau có thể dùng làm checklist kiểm tra mức hoàn thành. Đây là tiêu chí phân tích đề xuất được suy ra từ phạm vi đề bài.
+Danh sách này dùng để tự kiểm tra làm xong chưa, rút ra từ phạm vi của đề.
 
-- [ ] Bệnh nhân đăng ký/đăng nhập được và xem/sửa đúng họ tên, số điện thoại, ngày sinh.
-- [ ] Bệnh nhân tìm bác sĩ theo chuyên khoa và xem được hồ sơ, kinh nghiệm, đánh giá.
-- [ ] Bác sĩ đăng nhập được bằng tài khoản do Admin/Lễ tân tạo.
-- [ ] Bác sĩ cấu hình được lịch theo tuần/tháng, khoảng giờ làm việc và thời lượng slot.
-- [ ] Bác sĩ chặn được khung giờ nghỉ; slot bị chặn không còn được đặt mới.
-- [ ] Bệnh nhân xem được lịch trống theo ngày của bác sĩ.
-- [ ] Bệnh nhân đặt được một slot còn trống và hệ thống ngăn việc đặt trùng.
-- [ ] Bệnh nhân xem được lịch sắp tới/đã qua và trạng thái của từng lịch.
-- [ ] Bệnh nhân không thể hủy lịch khi vi phạm ngưỡng thời gian đã thống nhất.
-- [ ] Admin/Lễ tân xem và lọc được toàn bộ lịch theo bác sĩ/ngày/trạng thái.
-- [ ] Admin/Lễ tân xác nhận hoặc hủy lịch hộ theo quyền hạn đã thống nhất.
-- [ ] Bác sĩ xem được danh sách bệnh nhân trong ngày và thông tin liên hệ cần thiết.
-- [ ] Bác sĩ đánh dấu được lịch đã khám xong.
-- [ ] Bệnh nhân chỉ gửi được đánh giá khi lịch đã khám xong.
-- [ ] Admin/Lễ tân thêm/sửa/xóa hoặc ngừng hoạt động bác sĩ và chuyên khoa theo quy tắc dữ liệu đã thống nhất.
-- [ ] Trang thống kê hiển thị số lịch hẹn/ngày và bác sĩ được đặt nhiều nhất với định nghĩa KPI rõ ràng.
-- [ ] Tính năng AI trả về gợi ý chuyên khoa và luôn hiển thị disclaimer không phải chẩn đoán y khoa.
-- [ ] Các API kiểm tra xác thực, phân quyền và quyền sở hữu dữ liệu ở backend.
+- [ ] Bệnh nhân đăng ký, đăng nhập được, xem và sửa đúng họ tên, số điện thoại, ngày sinh.
+- [ ] Bệnh nhân tìm bác sĩ theo chuyên khoa, xem được hồ sơ, kinh nghiệm, đánh giá.
+- [ ] Bác sĩ đăng nhập được bằng tài khoản Admin/Lễ tân tạo.
+- [ ] Bác sĩ cài được giờ làm, độ dài ca và xem lịch theo tuần/tháng.
+- [ ] Bác sĩ khóa được giờ nghỉ, giờ đã khóa không đặt mới được.
+- [ ] Bệnh nhân xem được giờ trống theo ngày của bác sĩ.
+- [ ] Bệnh nhân đặt được ca còn trống, không đặt trùng được.
+- [ ] Bệnh nhân xem được lịch sắp tới, lịch đã qua và trạng thái từng lịch.
+- [ ] Quá hạn thì bệnh nhân không hủy được.
+- [ ] Admin/Lễ tân xem được toàn bộ lịch, lọc theo bác sĩ, ngày, trạng thái.
+- [ ] Admin/Lễ tân xác nhận, hủy lịch hộ được đúng quyền.
+- [ ] Bác sĩ xem được bệnh nhân trong ngày và thông tin liên hệ.
+- [ ] Bác sĩ đánh dấu được đã khám xong.
+- [ ] Bác sĩ đánh dấu được khác hẹn và ghi lý do, khám xong lý do vẫn còn.
+- [ ] Chỉ lịch đã khám xong mới đánh giá được.
+- [ ] Admin/Lễ tân thêm, sửa, xóa (hoặc cho ngừng) bác sĩ và chuyên khoa đúng quy định.
+- [ ] Trang thống kê hiện số lịch mỗi ngày và bác sĩ được đặt nhiều nhất, ghi rõ cách tính.
+- [ ] AI gợi ý được chuyên khoa và lúc nào cũng hiện dòng không phải chẩn đoán y khoa.
+- [ ] API có kiểm tra đăng nhập, phân quyền và đúng chủ dữ liệu.
 
 ---
 
 ## 17. Kết luận
 
-Bản chất của đề tài là một hệ thống điều phối lịch khám cho phòng khám tư nhân nhỏ. Các tính năng không hoạt động độc lập mà liên kết thành chuỗi nghiệp vụ:
+Nói gọn thì đề tài này là làm hệ thống sắp xếp lịch khám cho một phòng khám tư nhỏ. Các tính năng nối với nhau chứ không đứng riêng:
 
-- **Admin/Lễ tân tạo nền dữ liệu** bằng cách quản lý bác sĩ và chuyên khoa.
-- **Bác sĩ cung cấp khả năng tiếp nhận** thông qua lịch làm việc và các khoảng giờ bị chặn.
-- **Bệnh nhân tìm và đặt lịch** dựa trên chuyên khoa, hồ sơ bác sĩ và slot còn trống.
-- **Admin/Lễ tân hỗ trợ điều phối** khi cần xác nhận hoặc hủy lịch.
-- **Bác sĩ thực hiện và hoàn tất lịch khám** bằng cách cập nhật trạng thái.
-- **Bệnh nhân đánh giá sau khám**, tạo dữ liệu phản hồi cho hồ sơ bác sĩ.
-- **Admin/Lễ tân theo dõi thống kê** để nắm tình hình hoạt động.
-- **AI hỗ trợ bước định hướng chuyên khoa**, nhưng không thay thế quyết định y khoa.
+- **Admin/Lễ tân chuẩn bị dữ liệu** bác sĩ và chuyên khoa.
+- **Bác sĩ cho biết giờ nhận khám** qua lịch làm việc và giờ khóa.
+- **Bệnh nhân tìm và đặt lịch** theo chuyên khoa, hồ sơ bác sĩ và ca còn trống.
+- **Admin/Lễ tân hỗ trợ** khi cần xác nhận hay hủy.
+- **Bác sĩ khám xong** thì cập nhật trạng thái.
+- **Bệnh nhân đánh giá**, đánh giá đó hiện lại trên hồ sơ bác sĩ.
+- **Admin/Lễ tân xem thống kê** để nắm tình hình.
+- **AI chỉ giúp chọn chuyên khoa**, không thay bác sĩ quyết định chuyện y khoa.
 
-Vì vậy, khi thiết kế hệ thống, nhóm nên lấy **lịch hẹn (Appointment)** làm đối tượng nghiệp vụ trung tâm, đồng thời bảo đảm dữ liệu lịch làm việc, slot trống, trạng thái lịch hẹn, đánh giá và thống kê được liên kết nhất quán. Những vấn đề chưa được đề bài quy định — đặc biệt là cơ chế xác nhận lịch, ngưỡng hủy chính thức, đổi lịch và định nghĩa KPI — cần được chốt thành quyết định nghiệp vụ trước khi triển khai chi tiết.
+Vì vậy lúc thiết kế nên lấy **lịch hẹn (Appointment)** làm trung tâm, còn lịch làm việc, ca trống, trạng thái, đánh giá và thống kê đều phải khớp với nó. Những chỗ đề không nói rõ thì xem mục 13.
 
 ---
 
@@ -918,10 +917,10 @@ Vì vậy, khi thiết kế hệ thống, nhóm nên lấy **lịch hẹn (Appoi
 
 ## Phụ lục B — Phạm vi cần giữ đúng theo đề bài
 
-1. Đối tượng sử dụng chính là bệnh nhân, bác sĩ và Admin/Lễ tân.
-2. Bệnh nhân tìm bác sĩ theo chuyên khoa, xem lịch trống theo ngày và đặt lịch theo chuỗi chọn bác sĩ → chọn slot → xác nhận.
-3. Bệnh nhân có quản lý lịch hẹn, hủy lịch theo giới hạn thời gian và đánh giá bác sĩ sau khi khám xong.
-4. AI chỉ gợi ý chuyên khoa từ triệu chứng và phải có disclaimer không phải chẩn đoán.
-5. Bác sĩ quản lý lịch làm việc, chặn giờ nghỉ, xem danh sách bệnh nhân trong ngày và đánh dấu lịch đã khám xong.
-6. Admin/Lễ tân CRUD bác sĩ/chuyên khoa, xem/lọc lịch hẹn, xác nhận/hủy lịch hộ và xem thống kê.
-7. Không tự mở rộng thành hệ thống bệnh án, thanh toán, kê đơn hoặc khám trực tuyến khi chưa có yêu cầu bổ sung.
+1. Người dùng chính là bệnh nhân, bác sĩ và Admin/Lễ tân.
+2. Bệnh nhân tìm bác sĩ theo chuyên khoa, xem giờ trống theo ngày, đặt lịch theo thứ tự chọn bác sĩ → chọn ca → xác nhận.
+3. Bệnh nhân xem và hủy lịch (trong thời hạn cho phép), khám xong thì đánh giá.
+4. AI chỉ gợi ý chuyên khoa và phải ghi rõ không phải chẩn đoán.
+5. Bác sĩ quản lý giờ làm, khóa giờ nghỉ, xem bệnh nhân trong ngày, đánh dấu đã khám xong.
+6. Admin/Lễ tân CRUD bác sĩ, chuyên khoa, xem và lọc lịch, xác nhận hoặc hủy hộ, xem thống kê.
+7. Không tự làm thêm bệnh án, thanh toán, kê đơn hay khám online khi chưa có yêu cầu.
