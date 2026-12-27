@@ -1,0 +1,212 @@
+// use prisma-8
+// Dòng trên bắt buộc phải nằm đầu file, thiếu là Prisma bỏ qua file này.
+// Viết theo docs/ERD.drawio. Prisma 8 gọi file schema là "contract".
+//
+// ĐỌC TRƯỚC: mấy ký hiệu hay gặp
+//   model X                   một bảng trong database
+//   enum X                    danh sách giá trị cố định, database lưu dạng chữ
+//   String? Int?              có dấu ? là được để trống (NULL)
+//   Patient[]                 "nhiều", ví dụ một bác sĩ có nhiều lịch. Không tạo ra cột nào
+//
+//   @id                       khóa chính, để phân biệt từng dòng
+//   @default(...)             giá trị tự điền nếu lúc thêm không đưa vào
+//   autoincrement()           hàm tự tăng số: 1, 2, 3...
+//   now()                     hàm lấy thời điểm hiện tại
+//   @unique                   không được trùng giữa các dòng
+//   @map("ten_cot")           tên cột thật trong database (code dùng camelCase)
+//   @@map("ten_bang")         tên bảng thật trong database
+//   Varchar(100)              chuỗi tối đa 100 ký tự
+//   String                    chuỗi dài bao nhiêu cũng được (kiểu text)
+//   DateTime                  ngày giờ có múi giờ
+//   Date / Time               chỉ ngày / chỉ giờ
+//   @relation(...)            khóa ngoại: fields là cột ở bảng này,
+//                             references là cột ở bảng kia mà nó trỏ tới
+//   onDelete: Cascade         xóa dòng cha thì dòng con bị xóa theo
+//   onDelete: Restrict        còn dòng con thì không cho xóa dòng cha
+//   @@unique([a, b])          cặp (a, b) không được trùng
+//   @@index([a])              đánh chỉ mục để tìm theo cột a nhanh hơn
+//   @@check(...)              điều kiện mỗi dòng phải đúng, sai thì database từ chối
+//   sql`...`                  đoạn SQL viết thẳng, trong đó dùng TÊN CỘT thật
+
+// Khai báo database tối thiểu cần: PostgreSQL 16
+capabilities {
+  +postgres16
+  +postgresDriver
+}
+
+// Vai trò của tài khoản, dùng để phân quyền
+enum Role {
+  PATIENT // bệnh nhân
+  DOCTOR  // bác sĩ
+  ADMIN   // admin và lễ tân dùng chung
+}
+
+// Trạng thái của một lịch hẹn
+enum AppointmentStatus {
+  CONFIRMED    // đã xác nhận
+  CANCELLED    // đã hủy
+  OFF_SCHEDULE // khác hẹn
+  COMPLETED    // đã khám xong
+}
+
+// Tài khoản đăng nhập. Cả 3 vai trò đều nằm ở bảng này
+model User {
+  id               Int          @id @default(autoincrement())
+  email            Varchar(150) @unique
+  fullName         Varchar(100) @map("full_name")
+  passwordHash     Varchar(100)? @map("password_hash") // mật khẩu đã băm, trống nếu đăng ký bằng Google
+  googleId         Varchar(255)? @unique @map("google_id") // mã tài khoản Google
+  role             Role
+  isActive         Boolean      @default(true) @map("is_active") // false là bị ngừng, không đăng nhập được
+  refreshTokenHash String?      @map("refresh_token_hash") // bản băm SHA-256 của refresh token, đăng xuất thì xóa
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  // Mấy dòng dưới không phải cột, chỉ để code đi từ user sang bảng khác
+  patient               Patient? // có nếu là bệnh nhân
+  doctor                Doctor?  // có nếu là bác sĩ
+  // "ConfirmedBy", "CancelledBy" là tên đặt cho quan hệ, vì User và Appointment
+  // có tới 2 quan hệ nên phải có tên để phân biệt
+  confirmedAppointments Appointment[] @relation("ConfirmedBy") // lịch user này xác nhận hộ
+  cancelledAppointments Appointment[] @relation("CancelledBy") // lịch user này đã hủy
+
+  @@map("users")
+}
+
+// Thông tin riêng của bệnh nhân
+model Patient {
+  id          Int          @id @default(autoincrement())
+  userId      Int          @unique @map("user_id") // @unique: mỗi tài khoản chỉ có 1 hồ sơ
+  phone       Varchar(15)? // trống được vì Google không trả về
+  dateOfBirth Date?        @map("date_of_birth")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@map("patients")
+}
+
+// Chuyên khoa: Nội, Nhi, Da liễu...
+model Specialty {
+  id          Int          @id @default(autoincrement())
+  name        Varchar(100) @unique
+  description String?
+  isActive    Boolean      @default(true) @map("is_active") // false là ẩn, không xóa hẳn
+
+  doctors Doctor[]
+
+  @@map("specialties")
+}
+
+// Thông tin riêng của bác sĩ, mỗi bác sĩ thuộc 1 chuyên khoa
+model Doctor {
+  id          Int     @id @default(autoincrement())
+  specialtyId Int     @map("specialty_id")
+  userId      Int     @unique @map("user_id")
+  experience  String? // kinh nghiệm
+  bio         String? // giới thiệu
+
+  specialty        Specialty         @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workingSchedules WorkingSchedule[]
+  blockedTimes     BlockedTime[]
+  appointments     Appointment[]
+
+  @@index([specialtyId]) // hay tìm bác sĩ theo khoa
+  @@map("doctors")
+}
+
+// Giờ làm lặp lại hằng tuần. Ví dụ: thứ 2, 8h-12h, mỗi ca 30 phút
+model WorkingSchedule {
+  id          Int                @id @default(autoincrement())
+  doctorId    Int                @map("doctor_id")
+  dayOfWeek   Int                @map("day_of_week") // 0 = Chủ nhật, 1 = thứ 2..., giống getDay() của JavaScript
+  startTime   Time(precision: 0) @map("start_time") // trong code là chuỗi kiểu "08:00:00"
+  endTime     Time(precision: 0) @map("end_time")
+  slotMinutes Int                @default(30) @map("slot_minutes") // độ dài một ca, tính bằng phút
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  // 1 bác sĩ không có 2 khung cùng thứ, cùng giờ bắt đầu.
+  // Chuyện 2 khung chồng nhau thì code backend phải tự kiểm tra
+  @@unique([doctorId, dayOfWeek, startTime])
+  @@check(expression: sql`end_time > start_time`, name: "chk_schedule_time")
+  @@check(expression: sql`day_of_week BETWEEN 0 AND 6`, name: "chk_day_of_week")
+  @@check(expression: sql`slot_minutes > 0`, name: "chk_slot_minutes")
+  @@map("working_schedules")
+}
+
+// Giờ bác sĩ khóa lại khi nghỉ đột xuất, theo một ngày cụ thể
+model BlockedTime {
+  id        Int                @id @default(autoincrement())
+  doctorId  Int                @map("doctor_id")
+  date      Date
+  startTime Time(precision: 0) @map("start_time")
+  endTime   Time(precision: 0) @map("end_time")
+  reason    Varchar(255)?
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, date]) // hay tìm giờ khóa của 1 bác sĩ trong 1 ngày
+  @@check(expression: sql`end_time > start_time`, name: "chk_blocked_time")
+  @@map("blocked_times")
+}
+
+// Lịch hẹn, bảng quan trọng nhất
+model Appointment {
+  id        Int  @id @default(autoincrement())
+  doctorId  Int  @map("doctor_id")
+  patientId Int? @map("patient_id") // trống nếu đặt nhanh
+
+  // 3 cột này chỉ dùng khi đặt nhanh (không có tài khoản)
+  guestName   Varchar(100)? @map("guest_name")
+  guestPhone  Varchar(15)?  @map("guest_phone")
+  bookingCode Varchar(12)?  @unique @map("booking_code") // mã để xem, hủy lịch
+
+  startAt   DateTime          @map("start_at")
+  endAt     DateTime          @map("end_at")
+  status    AppointmentStatus @default(CONFIRMED) // đặt là tự xác nhận
+  holdsSlot Boolean           @default(true) @map("holds_slot") // còn giữ ca không; hủy hoặc khám sớm thì thành false
+
+  offScheduleReason String? @map("off_schedule_reason") // lý do khác hẹn
+  needsExtraFee     Boolean @default(false) @map("needs_extra_fee") // cần thu tiền khám lại tại quầy
+
+  // Lưu ai làm và lúc nào
+  confirmedById Int?      @map("confirmed_by_id")
+  confirmedAt   DateTime? @map("confirmed_at")
+  cancelledById Int?      @map("cancelled_by_id")
+  cancelledAt   DateTime? @map("cancelled_at")
+  completedAt   DateTime? @map("completed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  doctor      Doctor   @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  patient     Patient? @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  confirmedBy User?    @relation("ConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
+  cancelledBy User?    @relation("CancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  review      Review?
+
+  // Một ca của bác sĩ chỉ có một lịch đang giữ. where: chỉ xét lịch còn giữ ca,
+  // nên lịch đã hủy không cản người khác đặt lại
+  @@index([doctorId, startAt], unique: true, where: sql`holds_slot = true`, name: "uniq_doctor_slot")
+  @@index([doctorId, startAt]) // xem lịch của bác sĩ theo ngày
+  @@index([patientId])         // "lịch hẹn của tôi"
+  @@index([guestPhone])        // tra cứu lịch đặt nhanh
+
+  // Lịch phải thuộc đúng một kiểu: có tài khoản, HOẶC đặt nhanh đủ tên, số điện thoại, mã
+  @@check(expression: sql`(patient_id IS NOT NULL AND guest_name IS NULL AND guest_phone IS NULL AND booking_code IS NULL) OR (patient_id IS NULL AND guest_name IS NOT NULL AND guest_phone IS NOT NULL AND booking_code IS NOT NULL)`, name: "chk_patient_or_guest")
+  @@check(expression: sql`end_at > start_at`, name: "chk_appointment_time")
+  @@map("appointments")
+}
+
+// Đánh giá sau khi khám. Biết bác sĩ và bệnh nhân qua lịch hẹn
+model Review {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int      @unique @map("appointment_id") // @unique: mỗi lịch chỉ 1 đánh giá
+  rating        Int      // số sao, 1 đến 5
+  comment       String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+
+  @@check(expression: sql`rating BETWEEN 1 AND 5`, name: "chk_rating")
+  @@map("reviews")
+}
