@@ -5,7 +5,7 @@
 |---|---|
 | Tên hệ thống | Hệ thống đặt lịch khám bệnh |
 | Loại tài liệu | Đặc tả Use Case |
-| Phiên bản | 1.0 |
+| Phiên bản | 1.1 |
 | Ngày lập | 26/12/2026 |
 | Dựa trên | Overview.md, đề tài 1 |
 
@@ -14,6 +14,7 @@
 | Ngày | Phiên bản | Mô tả |
 |---|---|---|
 | 26/12/2026 | 1.0 | Viết bản đầu tiên theo Overview. |
+| 27/12/2026 | 1.1 | Thêm đăng nhập Google và đặt lịch nhanh; sửa UC13, UC21 và cách chống trùng giờ. |
 
 ## Mục lục
 
@@ -322,7 +323,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Use Case liên quan | UC06, UC09, UC13, UC14 |
 | Tiền điều kiện | Bác sĩ đang hoạt động và đã cài giờ làm. |
 | Hậu điều kiện | Hiện các ca còn trống. |
-| Luồng sự kiện chính | 1. Hệ thống hiện lịch. 2. Chọn ngày. 3. Hệ thống lấy giờ làm, bỏ giờ đã khóa, ca đã có người đặt và ca đã qua. 4. Hiện các ca còn lại. 5. Chọn một ca để qua UC09, hoặc UC24 nếu đặt nhanh. |
+| Luồng sự kiện chính | 1. Hệ thống hiện lịch. 2. Chọn ngày. 3. Hệ thống lấy giờ làm, bỏ ca chồng lên giờ khóa hoặc lịch đã đặt, và ca đã qua. 4. Hiện các ca còn lại. 5. Chọn một ca để qua UC09, hoặc UC24 nếu đặt nhanh. |
 | Luồng sự kiện phụ | **A2a – Ngày đã qua:** không chọn được. **A4a – Hết ca hoặc bác sĩ không làm ngày đó:** báo không còn giờ trống, chọn ngày khác. |
 
 ### UC09 – Đặt lịch khám
@@ -392,8 +393,8 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Use Case liên quan | UC08, UC14, UC-S02 |
 | Tiền điều kiện | Đã đăng nhập bằng tài khoản bác sĩ. |
 | Hậu điều kiện | Lịch tuần được lưu, ca trống tính theo lịch mới. |
-| Luồng sự kiện chính | 1. Mở lịch làm việc. 2. Chọn ngày trong tuần, ví dụ thứ 2 đến thứ 6. 3. Chọn giờ bắt đầu, kết thúc, ví dụ 8h–17h. 4. Chọn độ dài ca, mặc định 30 phút. 5. Lưu. 6. Hệ thống kiểm tra và áp dụng. |
-| Luồng sự kiện phụ | **A6a – Giờ kết thúc nhỏ hơn giờ bắt đầu:** báo lỗi. **A6b – Khung giờ không chia hết cho độ dài ca:** báo lỗi. **A6c – Lịch mới làm mất ca đã có người đặt:** không cho lưu, hiện các lịch bị ảnh hưởng. |
+| Luồng sự kiện chính | 1. Mở lịch làm việc. 2. Chọn ngày trong tuần, ví dụ thứ 2 đến thứ 6. 3. Chọn giờ bắt đầu, kết thúc, ví dụ 8h–17h, hoặc tách sáng, chiều để nghỉ trưa. 4. Chọn độ dài ca, mặc định 30 phút. 5. Lưu. 6. Hệ thống kiểm tra và áp dụng. |
+| Luồng sự kiện phụ | **A6a – Giờ kết thúc nhỏ hơn giờ bắt đầu:** báo lỗi. **A6b – Khung giờ không chia hết cho độ dài ca:** báo lỗi. **A6c – Có lịch sắp tới không khớp cả giờ bắt đầu lẫn giờ kết thúc với một ca trong lịch mới:** không cho lưu, hiện các lịch bị ảnh hưởng. **A6d – Khung giờ chồng lên khung khác cùng ngày:** báo lỗi. |
 
 ### UC14 – Khóa giờ nghỉ
 
@@ -504,7 +505,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Use Case liên quan | UC22, UC20, UC-S02 |
 | Tiền điều kiện | Đã đăng nhập; có ít nhất một chuyên khoa. |
 | Hậu điều kiện | Dữ liệu bác sĩ được cập nhật. Bác sĩ mới có tài khoản đăng nhập. |
-| Luồng sự kiện chính | 1. Mở danh sách. 2. Chọn thêm hoặc sửa. 3. Nhập họ tên, chuyên khoa, kinh nghiệm, email đăng nhập. 4. Hệ thống kiểm tra. 5. Lưu hồ sơ, nếu thêm mới thì tạo luôn tài khoản. |
+| Luồng sự kiện chính | 1. Mở danh sách. 2. Chọn thêm hoặc sửa. 3. Nhập họ tên, chuyên khoa, kinh nghiệm; thêm mới thì nhập cả email đăng nhập và mật khẩu ban đầu. 4. Hệ thống kiểm tra. 5. Lưu hồ sơ, nếu thêm mới thì băm mật khẩu và tạo luôn tài khoản. 6. Admin đưa trực tiếp email và mật khẩu ban đầu cho bác sĩ. |
 | Luồng sự kiện phụ | **A2a – Xóa bác sĩ chưa có lịch nào:** xóa hẳn. **A2b – Đã có lịch cũ:** chỉ ẩn. **A2c – Còn lịch sắp tới:** phải hủy hết (UC20) rồi mới ẩn. **A4a – Email trùng hoặc thiếu thông tin:** báo lỗi. |
 
 ### UC22 – Quản lý chuyên khoa
@@ -574,7 +575,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Use Case liên quan | Được include bởi UC09, UC24. |
 | Tiền điều kiện | Biết bác sĩ, ngày, giờ. |
 | Hậu điều kiện | Trả về còn trống hoặc không. |
-| Luồng sự kiện chính | 1. Nhận thông tin ca. 2. Kiểm tra ca nằm trong giờ làm. 3. Kiểm tra không bị khóa, chưa qua. 4. Kiểm tra chưa có lịch còn giữ ca. 5. Trả kết quả. |
+| Luồng sự kiện chính | 1. Nhận thông tin ca. 2. Kiểm tra ca nằm trong giờ làm. 3. Kiểm tra không bị khóa, chưa qua. 4. Kiểm tra khoảng giờ không chồng lên lịch nào còn giữ ca. 5. Trả kết quả. |
 | Luồng sự kiện phụ | **A4a – Hai người đặt cùng lúc:** ràng buộc trong database chỉ cho một lịch được lưu, người còn lại nhận thông báo ca đã hết. |
 
 ### UC-S02 – Kiểm tra đăng nhập và quyền (Use Case dùng chung)
@@ -600,15 +601,16 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | UC04 | Hồ sơ cá nhân | Chỉ chủ hồ sơ được sửa. |
 | UC07 | AI gợi ý | Luôn hiện dòng không phải chẩn đoán, không lưu triệu chứng, key AI để trong .env. |
 | UC08 | Xem giờ trống | Không hiện ca đã đặt, đã khóa, đã qua. |
-| UC09 | Đặt lịch | Dùng transaction và ràng buộc database để không trùng ca. |
+| UC09 | Đặt lịch | Dùng transaction và ràng buộc database để không trùng ca. Đầu transaction khóa dòng bác sĩ (`FOR UPDATE`) rồi mới kiểm tra và ghi. |
 | UC11 | Hủy lịch | Kiểm tra mốc 2 tiếng ở backend, con số cấu hình được. |
 | UC12 | Đánh giá | Mỗi lịch một đánh giá, 1–5 sao. |
-| UC14 | Khóa giờ | Không khóa đè lên lịch đã đặt. |
+| UC13 | Cài giờ làm | Các khung trong ngày không chồng nhau. Đầu transaction khóa dòng bác sĩ (`FOR UPDATE`) rồi mới kiểm tra và ghi. |
+| UC14 | Khóa giờ | Không khóa đè lên lịch đã đặt. Đầu transaction khóa dòng bác sĩ (`FOR UPDATE`) rồi mới kiểm tra và ghi. |
 | UC16, UC17 | Khám xong, khác hẹn | Chỉ xét ngày, không xét giờ; lý do khác hẹn không bị mất. |
 | UC19, UC20 | Xác nhận, hủy hộ | Lưu người làm và thời điểm. |
-| UC21, UC22 | Bác sĩ, chuyên khoa | Đã có dữ liệu liên quan thì ẩn, không xóa hẳn. |
+| UC21, UC22 | Bác sĩ, chuyên khoa | Đã có dữ liệu liên quan thì ẩn, không xóa hẳn. Ẩn bác sĩ cũng khóa dòng bác sĩ trước khi kiểm tra lịch sắp tới. |
 | UC23 | Thống kê | Đếm theo ngày khám, bỏ lịch đã hủy. |
-| UC24 | Đặt nhanh | Kiểm tra định dạng số điện thoại, mỗi số 1 lịch sắp tới, mã ngẫu nhiên. |
+| UC24 | Đặt nhanh | Kiểm tra định dạng số điện thoại, mỗi số 1 lịch sắp tới, mã ngẫu nhiên. Đầu transaction khóa dòng bác sĩ (`FOR UPDATE`) rồi mới kiểm tra và ghi. |
 | UC25 | Tra cứu, hủy | Phải đúng cả số điện thoại và mã, giới hạn số lần thử. |
 
 ## 3.3. Yêu cầu bổ sung toàn hệ thống

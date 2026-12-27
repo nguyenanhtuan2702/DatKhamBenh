@@ -333,6 +333,8 @@ Email đã đăng ký bằng mật khẩu thì không tự gộp, hệ thống b
 
 Không cho khóa giờ đã có người đặt. Hệ thống báo giờ đó đang có lịch, bác sĩ nhờ lễ tân gọi bệnh nhân và hủy hộ, hủy xong mới khóa được. Không tự chuyển lịch.
 
+Một ngày có thể chia nhiều khung (sáng, chiều) để nghỉ trưa, các khung không được chồng nhau. Đổi giờ làm hay độ dài ca thì mọi lịch sắp tới phải khớp đúng một ca trong lịch mới mới cho lưu. Tính ca trống thì so cả khoảng giờ chồng nhau, không chỉ giờ bắt đầu.
+
 **Theo đề:** bác sĩ xem lịch tuần/tháng, cài giờ làm (ví dụ Thứ 2–6, 8h–17h, mỗi slot 30 phút) và khóa giờ khi nghỉ đột xuất.
 
 ---
@@ -403,6 +405,8 @@ Ca trống hay không phải tính từ một nguồn dữ liệu duy nhất. Ca
 **Kết quả:** Có một lịch hẹn mới. Bệnh nhân, bác sĩ, Admin/Lễ tân xem được theo quyền của mình.
 
 Bước kiểm tra ca trống và bước tạo lịch phải đi liền một lượt (dùng transaction, khóa hoặc ràng buộc trong database) để hai người không đặt trùng một ca. Chỉ kiểm tra ở frontend là không đủ.
+
+Ràng buộc không trùng chỉ chặn được hai lịch đụng nhau, không chặn được một lịch đụng giờ khóa vừa lưu cùng lúc. Nên đặt lịch, khóa giờ và đổi giờ làm đều khóa dòng bác sĩ ở đầu transaction rồi mới kiểm tra và ghi.
 
 Đặt xong là lịch ở trạng thái “đã xác nhận” luôn, ca đó bị khóa ngay lúc đó. Làm vậy được vì phòng khám chia ca cố định, bệnh nhân chỉ chọn được ca còn trống.
 
@@ -567,7 +571,7 @@ Chấm 1–5 sao, bình luận không bắt buộc. Gửi rồi thì không sử
 4. Hệ thống kiểm tra dữ liệu.
 5. Lưu lại, bệnh nhân thấy thông tin mới.
 
-Bác sĩ không tự đăng ký. Khi thêm bác sĩ thì Admin/Lễ tân tạo luôn tài khoản. Còn tài khoản Admin/Lễ tân thì tạo sẵn bằng seed data.
+Bác sĩ không tự đăng ký. Khi thêm bác sĩ thì Admin/Lễ tân tạo luôn tài khoản với mật khẩu ban đầu và đưa trực tiếp cho bác sĩ. Còn tài khoản Admin/Lễ tân thì tạo sẵn bằng seed data.
 
 **Luồng quản lý chuyên khoa:**
 
