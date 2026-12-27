@@ -52,6 +52,8 @@ enum AppointmentStatus {
 // Tài khoản đăng nhập. Cả 3 vai trò đều nằm ở bảng này
 model User {
   id               Int          @id @default(autoincrement())
+  // Code phải đổi email về chữ thường trước khi lưu và khi đăng nhập,
+  // vì database coi BN@x và bn@x là hai email khác nhau
   email            Varchar(150) @unique
   fullName         Varchar(100) @map("full_name")
   passwordHash     Varchar(100)? @map("password_hash") // mật khẩu đã băm, trống nếu đăng ký bằng Google
@@ -98,6 +100,8 @@ model Specialty {
 }
 
 // Thông tin riêng của bác sĩ, mỗi bác sĩ thuộc 1 chuyên khoa
+// Muốn xóa bác sĩ (UC21) thì xóa dòng ở User, dòng ở đây bị xóa theo.
+// Đừng xóa ở Doctor: tài khoản còn lại sẽ giữ email, không tạo lại được
 model Doctor {
   id          Int     @id @default(autoincrement())
   specialtyId Int     @map("specialty_id")
@@ -152,6 +156,13 @@ model BlockedTime {
 }
 
 // Lịch hẹn, bảng quan trọng nhất
+//
+// Lúc code đặt lịch: khóa dòng bác sĩ trước để hai người không đặt chen nhau
+//   await db.transaction(async (tx) => {           // transaction: làm hết hoặc không làm gì
+//     await tx.orm.public.Doctor.where({ id: doctorId }).forUpdate().first(); // forUpdate: khóa dòng
+//     // kiểm tra ca trống rồi tạo lịch, nhớ dùng tx chứ không dùng db
+//   });
+// Trùng ca thì lỗi có sqlState là "23505". Bắt lỗi ở ngoài transaction rồi báo "ca đã hết"
 model Appointment {
   id        Int  @id @default(autoincrement())
   doctorId  Int  @map("doctor_id")
@@ -194,6 +205,9 @@ model Appointment {
   // Lịch phải thuộc đúng một kiểu: có tài khoản, HOẶC đặt nhanh đủ tên, số điện thoại, mã
   @@check(expression: sql`(patient_id IS NOT NULL AND guest_name IS NULL AND guest_phone IS NULL AND booking_code IS NULL) OR (patient_id IS NULL AND guest_name IS NOT NULL AND guest_phone IS NOT NULL AND booking_code IS NOT NULL)`, name: "chk_patient_or_guest")
   @@check(expression: sql`end_at > start_at`, name: "chk_appointment_time")
+  // Lịch đã hủy thì bắt buộc nhả ca. <> nghĩa là "khác": hoặc chưa hủy, hoặc holds_slot = false.
+  // Nếu code quên đổi holdsSlot khi hủy, database sẽ báo lỗi thay vì để ca bị kẹt
+  @@check(expression: sql`status <> 'CANCELLED' OR holds_slot = false`, name: "chk_cancelled_releases_slot")
   @@map("appointments")
 }
 

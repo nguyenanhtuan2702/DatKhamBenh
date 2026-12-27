@@ -15,6 +15,7 @@
 |---|---|---|
 | 26/12/2026 | 1.0 | Viết bản đầu tiên theo Overview. |
 | 27/12/2026 | 1.1 | Thêm đăng nhập Google và đặt lịch nhanh; sửa UC13, UC21 và cách chống trùng giờ. |
+| 27/12/2026 | 1.2 | Email không phân biệt hoa thường; ghi rõ cách xóa bác sĩ; lịch đã hủy phải nhả ca. |
 
 ## Mục lục
 
@@ -506,7 +507,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Tiền điều kiện | Đã đăng nhập; có ít nhất một chuyên khoa. |
 | Hậu điều kiện | Dữ liệu bác sĩ được cập nhật. Bác sĩ mới có tài khoản đăng nhập. |
 | Luồng sự kiện chính | 1. Mở danh sách. 2. Chọn thêm hoặc sửa. 3. Nhập họ tên, chuyên khoa, kinh nghiệm; thêm mới thì nhập cả email đăng nhập và mật khẩu ban đầu. 4. Hệ thống kiểm tra. 5. Lưu hồ sơ, nếu thêm mới thì băm mật khẩu và tạo luôn tài khoản. 6. Admin đưa trực tiếp email và mật khẩu ban đầu cho bác sĩ. |
-| Luồng sự kiện phụ | **A2a – Xóa bác sĩ chưa có lịch nào:** xóa hẳn. **A2b – Đã có lịch cũ:** chỉ ẩn. **A2c – Còn lịch sắp tới:** phải hủy hết (UC20) rồi mới ẩn. **A4a – Email trùng hoặc thiếu thông tin:** báo lỗi. |
+| Luồng sự kiện phụ | **A2a – Xóa bác sĩ chưa có lịch nào:** xóa hẳn (xóa tài khoản, hồ sơ bác sĩ bị xóa theo). **A2b – Đã có lịch cũ:** chỉ ẩn. **A2c – Còn lịch sắp tới:** phải hủy hết (UC20) rồi mới ẩn. **A4a – Email trùng hoặc thiếu thông tin:** báo lỗi. |
 
 ### UC22 – Quản lý chuyên khoa
 
@@ -596,8 +597,8 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 
 | Mã UC | Tên Use Case | Yêu cầu đặc biệt / ràng buộc |
 |---|---|---|
-| UC01 | Đăng ký | Email không trùng, mật khẩu băm trước khi lưu, chỉ tạo được tài khoản bệnh nhân. |
-| UC02 | Đăng nhập | Vai trò lấy từ server, không tin dữ liệu phía client; token của Google phải được backend kiểm tra. |
+| UC01 | Đăng ký | Email đổi về chữ thường rồi mới lưu, không trùng, mật khẩu băm trước khi lưu, chỉ tạo được tài khoản bệnh nhân. |
+| UC02 | Đăng nhập | Email nhập vào cũng đổi về chữ thường; vai trò lấy từ server, không tin dữ liệu phía client; token của Google phải được backend kiểm tra. |
 | UC04 | Hồ sơ cá nhân | Chỉ chủ hồ sơ được sửa. |
 | UC07 | AI gợi ý | Luôn hiện dòng không phải chẩn đoán, không lưu triệu chứng, key AI để trong .env. |
 | UC08 | Xem giờ trống | Không hiện ca đã đặt, đã khóa, đã qua. |
@@ -608,7 +609,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | UC14 | Khóa giờ | Không khóa đè lên lịch đã đặt. Đầu transaction khóa dòng bác sĩ (`FOR UPDATE`) rồi mới kiểm tra và ghi. |
 | UC16, UC17 | Khám xong, khác hẹn | Chỉ xét ngày, không xét giờ; lý do khác hẹn không bị mất. |
 | UC19, UC20 | Xác nhận, hủy hộ | Lưu người làm và thời điểm. |
-| UC21, UC22 | Bác sĩ, chuyên khoa | Đã có dữ liệu liên quan thì ẩn, không xóa hẳn. Ẩn bác sĩ cũng khóa dòng bác sĩ trước khi kiểm tra lịch sắp tới. |
+| UC21, UC22 | Bác sĩ, chuyên khoa | Email của bác sĩ cũng lưu chữ thường. Đã có dữ liệu liên quan thì ẩn, không xóa hẳn. Ẩn bác sĩ cũng khóa dòng bác sĩ trước khi kiểm tra lịch sắp tới. |
 | UC23 | Thống kê | Đếm theo ngày khám, bỏ lịch đã hủy. |
 | UC24 | Đặt nhanh | Kiểm tra định dạng số điện thoại, mỗi số 1 lịch sắp tới, mã ngẫu nhiên. Đầu transaction khóa dòng bác sĩ (`FOR UPDATE`) rồi mới kiểm tra và ghi. |
 | UC25 | Tra cứu, hủy | Phải đúng cả số điện thoại và mã, giới hạn số lần thử. |
