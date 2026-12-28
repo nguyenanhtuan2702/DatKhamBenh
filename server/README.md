@@ -2,6 +2,35 @@
 
 Các lệnh dưới đây chạy trong thư mục `server`.
 
+## Chạy server
+
+```bash
+npm run dev
+```
+
+Mở http://localhost:3000/api/v1/specialties, thấy `"success": true` là được. Sửa code thì server tự chạy lại, bấm Ctrl + C để tắt.
+
+`npm run dev` không báo lỗi sai kiểu dữ liệu, nên trước khi commit chạy thêm:
+
+```bash
+npm run typecheck
+```
+
+## Thư mục `src`
+
+Một request đi theo thứ tự: `routes` → `controllers` → `services` → database.
+
+- `index.ts`: mở cổng cho server
+- `app.ts`: cấu hình Express
+- `routes/`: đường dẫn nào gọi hàm nào
+- `controllers/`: nhận request, gọi service, trả kết quả
+- `services/`: xử lý chính, chỉ chỗ này được gọi database
+- `middleware/`: các bước chạy chung, ví dụ bắt lỗi
+- `schemas/`: luật kiểm tra dữ liệu gửi lên (Yup)
+- `types/`: kiểu dữ liệu dùng chung
+- `utils/`: hàm, class dùng chung
+- `prisma/`: contract và kết nối database
+
 ## Sửa database
 
 File cần sửa là `src/prisma/contract.prisma`. Sửa xong chạy theo thứ tự:
@@ -27,7 +56,7 @@ npx prisma migration status
 ## Cài trên máy khác
 
 1. Tạo database `clinic_booking` trong pgAdmin.
-2. Tạo file `.env` trong thư mục `server` (file này không đưa lên git):
+2. Chép `.env.example` thành `.env` trong thư mục `server` (file `.env` không đưa lên git), rồi sửa lại mật khẩu:
 
    ```
    DATABASE_URL="postgresql://postgres:MAT_KHAU@localhost:5432/clinic_booking"

@@ -1,0 +1,16 @@
+{
+  // Cấu hình TypeScript cho server
+  "compilerOptions": {
+    "target": "ES2023", // dịch ra JavaScript đời này, Node 24 chạy được hết
+    "module": "NodeNext", // dùng import/export theo cách của Node
+    "strict": true, // kiểm tra kiểu kỹ nhất
+    "noUncheckedIndexedAccess": true, // lấy mang[0] thì phải tính cả trường hợp không có
+    "verbatimModuleSyntax": true, // import kiểu dữ liệu thì phải ghi "import type"
+    "resolveJsonModule": true, // cho phép import file .json
+    "skipLibCheck": true, // không kiểm tra kiểu bên trong node_modules
+    "types": ["node"], // để TypeScript hiểu process, console...
+    "rootDir": "src", // code gốc nằm ở đây
+    "outDir": "dist" // npm run build thì ra đây
+  },
+  "include": ["src"]
+}

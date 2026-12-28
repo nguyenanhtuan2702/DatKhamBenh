@@ -6,7 +6,7 @@ Web đặt lịch khám cho phòng khám tư nhỏ. Bệnh nhân tìm bác sĩ t
 
 ## Công nghệ
 
-Chỉ dùng những thứ đã học trong khóa và đề bài yêu cầu. Database là SQL, không dùng NoSQL. Riêng hai thư viện đăng nhập Google phải tự học thêm (slide mới nhắc tới OAuth2).
+Chỉ dùng những thứ đã học trong khóa và đề bài yêu cầu. Database là SQL, không dùng NoSQL. Riêng hai thư viện đăng nhập Google (slide mới nhắc tới OAuth2) và tsx là phải tự học thêm.
 
 ### Client
 
@@ -29,7 +29,7 @@ Chỉ dùng những thứ đã học trong khóa và đề bài yêu cầu. Data
 - JWT (jsonwebtoken, access + refresh token) để đăng nhập và phân quyền
 - google-auth-library để kiểm tra đăng nhập Google (OAuth2)
 - cors, dotenv
-- nodemon + ts-node khi chạy dev
+- tsx khi chạy dev: chạy thẳng file TypeScript, sửa code thì tự chạy lại
 
 ### Công cụ và triển khai
 
