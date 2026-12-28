@@ -9,3 +9,18 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Tài liệu: chỉ đưa file .md lên GitHub, các file nặng dưới đây để ở máy
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.zip
+*.rar
+*.7z
+
+# File tạm do Word, Excel tự tạo khi đang mở
+~$*
