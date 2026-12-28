@@ -5,7 +5,7 @@
 |---|---|
 | Tên hệ thống | Hệ thống đặt lịch khám bệnh |
 | Loại tài liệu | Đặc tả Use Case |
-| Phiên bản | 1.1 |
+| Phiên bản | 1.4 |
 | Ngày lập | 26/12/2026 |
 | Dựa trên | Overview.md, đề tài 1 |
 
@@ -16,6 +16,8 @@
 | 26/12/2026 | 1.0 | Viết bản đầu tiên theo Overview. |
 | 27/12/2026 | 1.1 | Thêm đăng nhập Google và đặt lịch nhanh; sửa UC13, UC21 và cách chống trùng giờ. |
 | 27/12/2026 | 1.2 | Email không phân biệt hoa thường; ghi rõ cách xóa bác sĩ; lịch đã hủy phải nhả ca. |
+| 28/12/2026 | 1.3 | Tách trang đăng nhập của nhân viên khỏi trang của bệnh nhân (UC02, UC03, BR-23). |
+| 28/12/2026 | 1.4 | Thêm mở lại giờ đã khóa (UC14), xem giờ làm của bác sĩ (UC21), hiện lại bác sĩ và chuyên khoa đã ẩn (UC21, UC22); bác sĩ xem hồ sơ của mình ở UC06. |
 
 ## Mục lục
 
@@ -59,6 +61,8 @@ Web đặt lịch khám cho phòng khám tư nhỏ. Bệnh nhân tìm bác sĩ t
 - Nhiều chi nhánh.
 - Gửi SMS, email, Zalo, thông báo đẩy.
 - Chấm công, tính lương, xếp hàng lấy số tại quầy.
+- Đăng nhập bằng OTP, xác thực hai lớp, nhật ký thao tác.
+- Vai trò dược sĩ, thu ngân.
 
 **Người chưa đăng nhập** được tìm bác sĩ, xem hồ sơ và xem giờ trống. Muốn đặt lịch thì đăng nhập, hoặc đặt nhanh nếu phần làm thêm đã có.
 
@@ -122,7 +126,7 @@ flowchart LR
   U17 -. extend .-> U16
 ```
 
-Mọi Use Case cần đăng nhập đều include UC-S02 (kiểm tra đăng nhập và quyền), sơ đồ không vẽ cho đỡ rối. UC02 Đăng nhập và UC03 Đăng xuất dùng chung cho bệnh nhân, bác sĩ, admin/lễ tân.
+Mọi Use Case cần đăng nhập đều include UC-S02 (kiểm tra đăng nhập và quyền), sơ đồ không vẽ cho đỡ rối. UC02 Đăng nhập và UC03 Đăng xuất là của cả bệnh nhân, bác sĩ, admin/lễ tân, nhưng nhân viên có trang đăng nhập riêng.
 
 ### 2.1.2. Tác nhân
 
@@ -234,14 +238,14 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Thuộc tính | Đặc tả |
 |---|---|
 | Mã / Tên | UC02 – Đăng nhập |
-| Mô tả | Đăng nhập bằng email, mật khẩu (bệnh nhân có thêm Google) để dùng chức năng đúng vai trò. |
+| Mô tả | Đăng nhập bằng email, mật khẩu để dùng chức năng đúng vai trò. Bệnh nhân đăng nhập từ trang chủ, có thêm Google. Bác sĩ, admin/lễ tân đăng nhập ở trang riêng `/staff/login`. |
 | Tác nhân | Bệnh nhân, Bác sĩ, Admin/Lễ tân |
-| Sự kiện kích hoạt | Chọn **Đăng nhập** hoặc bấm vào chức năng cần đăng nhập. |
+| Sự kiện kích hoạt | Bệnh nhân chọn **Đăng nhập** hoặc bấm vào chức năng cần đăng nhập. Nhân viên mở thẳng `/staff/login`. |
 | Use Case liên quan | UC01, UC03, UC-S02 |
 | Tiền điều kiện | Đã có tài khoản còn hoạt động. Đăng nhập Google lần đầu thì chưa cần. |
 | Hậu điều kiện | Có phiên đăng nhập, vào đúng khu vực theo vai trò. |
-| Luồng sự kiện chính | 1. Mở trang đăng nhập. 2. Nhập email, mật khẩu. 3. Hệ thống kiểm tra thông tin, trạng thái tài khoản và vai trò. 4. Tạo access token và refresh token. 5. Chuyển đến trang của bệnh nhân, bác sĩ hoặc admin. |
-| Luồng sự kiện phụ | **A2a – Bệnh nhân chọn Google:** Google trả token, backend kiểm tra, lần đầu thì tạo tài khoản bệnh nhân, rồi làm tiếp bước 4. **A2b – Hủy hoặc Google báo lỗi:** quay lại trang đăng nhập. **A2c – Email đã đăng ký bằng mật khẩu (kể cả bác sĩ, admin):** không gộp tài khoản, báo đăng nhập bằng mật khẩu. **A3a – Sai email hoặc mật khẩu:** báo chung là thông tin không đúng. **A3b – Tài khoản đã bị ngừng:** từ chối đăng nhập. **A5a – Đang đặt lịch dở:** đăng nhập xong quay lại bước đặt lịch. |
+| Luồng sự kiện chính | 1. Mở trang đăng nhập. 2. Nhập email, mật khẩu. 3. Hệ thống kiểm tra thông tin, trạng thái tài khoản và vai trò có đúng trang không. 4. Tạo access token và refresh token. 5. Bệnh nhân về trang chủ, bác sĩ vào `/doctor`, admin/lễ tân vào `/admin`. |
+| Luồng sự kiện phụ | **A2a – Bệnh nhân chọn Google:** Google trả token, backend kiểm tra, lần đầu thì tạo tài khoản bệnh nhân, rồi làm tiếp bước 4. **A2b – Hủy hoặc Google báo lỗi:** quay lại trang đăng nhập. **A2c – Email đã đăng ký bằng mật khẩu (kể cả bác sĩ, admin):** không gộp tài khoản, báo đăng nhập bằng mật khẩu. **A3a – Sai email hoặc mật khẩu:** báo chung là thông tin không đúng. **A3b – Tài khoản đã bị ngừng:** từ chối đăng nhập. **A3c – Đăng nhập sai trang (nhân viên vào trang bệnh nhân hoặc ngược lại):** từ chối, báo giống A3a để không lộ email nào là của nhân viên. **A5a – Đang đặt lịch dở:** đăng nhập xong quay lại bước đặt lịch. |
 
 ### UC03 – Đăng xuất
 
@@ -254,8 +258,8 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Use Case liên quan | UC02 |
 | Tiền điều kiện | Đang đăng nhập. |
 | Hậu điều kiện | Refresh token bị thu hồi, trình duyệt không còn đăng nhập. |
-| Luồng sự kiện chính | 1. Chọn Đăng xuất. 2. Hệ thống thu hồi refresh token và xóa thông tin đăng nhập. 3. Về trang chủ. |
-| Luồng sự kiện phụ | **A2a – Phiên đã hết hạn:** xóa dữ liệu trên trình duyệt rồi về trang đăng nhập. |
+| Luồng sự kiện chính | 1. Chọn Đăng xuất. 2. Hệ thống thu hồi refresh token và xóa thông tin đăng nhập. 3. Bệnh nhân về trang chủ, nhân viên về `/staff/login`. |
+| Luồng sự kiện phụ | **A2a – Phiên đã hết hạn:** xóa dữ liệu trên trình duyệt rồi về trang đăng nhập của mình. |
 
 ### UC04 – Quản lý hồ sơ cá nhân
 
@@ -290,7 +294,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Thuộc tính | Đặc tả |
 |---|---|
 | Mã / Tên | UC06 – Xem hồ sơ bác sĩ |
-| Mô tả | Xem chuyên khoa, kinh nghiệm và đánh giá của bác sĩ. |
+| Mô tả | Xem chuyên khoa, kinh nghiệm và đánh giá của bác sĩ. Bác sĩ muốn xem hồ sơ của mình cũng vào đây, cần sửa thì nhờ lễ tân (UC21). |
 | Tác nhân | Khách, Bệnh nhân |
 | Sự kiện kích hoạt | Bấm vào một bác sĩ. |
 | Use Case liên quan | UC05, UC08, UC12 |
@@ -402,14 +406,14 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Thuộc tính | Đặc tả |
 |---|---|
 | Mã / Tên | UC14 – Khóa giờ nghỉ |
-| Mô tả | Bác sĩ khóa khung giờ khi nghỉ đột xuất. |
+| Mô tả | Bác sĩ khóa khung giờ khi nghỉ đột xuất, xem và mở lại giờ đã khóa. |
 | Tác nhân | Bác sĩ |
 | Sự kiện kích hoạt | Chọn **Khóa giờ**. |
 | Use Case liên quan | UC08, UC13, UC20, UC-S02 |
 | Tiền điều kiện | Đã đăng nhập; khung giờ chưa qua. |
-| Hậu điều kiện | Giờ bị khóa không còn đặt được. |
-| Luồng sự kiện chính | 1. Mở lịch. 2. Chọn ngày và khung giờ. 3. Bấm khóa. 4. Hệ thống kiểm tra có lịch đã đặt không. 5. Lưu giờ khóa. |
-| Luồng sự kiện phụ | **A4a – Đã có người đặt:** không cho khóa. Bác sĩ nhờ lễ tân gọi bệnh nhân và hủy hộ (UC20) rồi khóa lại. **A2a – Giờ đã qua:** không chọn được. |
+| Hậu điều kiện | Giờ bị khóa không còn đặt được. Giờ mở lại thì đặt được như cũ. |
+| Luồng sự kiện chính | 1. Mở lịch, hệ thống hiện các giờ đang khóa. 2. Chọn ngày và khung giờ. 3. Bấm khóa. 4. Hệ thống kiểm tra có lịch đã đặt không. 5. Lưu giờ khóa. |
+| Luồng sự kiện phụ | **A4a – Đã có người đặt:** không cho khóa. Bác sĩ nhờ lễ tân gọi bệnh nhân và hủy hộ (UC20) rồi khóa lại. **A2a – Giờ đã qua:** không chọn được. **A1a – Mở lại giờ đã khóa:** chọn giờ trong danh sách đang khóa rồi bấm mở lại. |
 
 ### UC15 – Xem lịch và bệnh nhân trong ngày
 
@@ -500,28 +504,28 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Thuộc tính | Đặc tả |
 |---|---|
 | Mã / Tên | UC21 – Quản lý bác sĩ |
-| Mô tả | Thêm, sửa, ẩn hoặc xóa bác sĩ. |
+| Mô tả | Thêm, sửa, ẩn, hiện lại hoặc xóa bác sĩ; xem giờ làm của bác sĩ. |
 | Tác nhân | Admin/Lễ tân |
 | Sự kiện kích hoạt | Mở trang quản lý bác sĩ. |
 | Use Case liên quan | UC22, UC20, UC-S02 |
 | Tiền điều kiện | Đã đăng nhập; có ít nhất một chuyên khoa. |
 | Hậu điều kiện | Dữ liệu bác sĩ được cập nhật. Bác sĩ mới có tài khoản đăng nhập. |
 | Luồng sự kiện chính | 1. Mở danh sách. 2. Chọn thêm hoặc sửa. 3. Nhập họ tên, chuyên khoa, kinh nghiệm; thêm mới thì nhập cả email đăng nhập và mật khẩu ban đầu. 4. Hệ thống kiểm tra. 5. Lưu hồ sơ, nếu thêm mới thì băm mật khẩu và tạo luôn tài khoản. 6. Admin đưa trực tiếp email và mật khẩu ban đầu cho bác sĩ. |
-| Luồng sự kiện phụ | **A2a – Xóa bác sĩ chưa có lịch nào:** xóa hẳn (xóa tài khoản, hồ sơ bác sĩ bị xóa theo). **A2b – Đã có lịch cũ:** chỉ ẩn. **A2c – Còn lịch sắp tới:** phải hủy hết (UC20) rồi mới ẩn. **A4a – Email trùng hoặc thiếu thông tin:** báo lỗi. |
+| Luồng sự kiện phụ | **A2a – Xóa bác sĩ chưa có lịch nào:** xóa hẳn (xóa tài khoản, hồ sơ bác sĩ bị xóa theo). **A2b – Đã có lịch cũ:** chỉ ẩn. **A2c – Còn lịch sắp tới:** phải hủy hết (UC20) rồi mới ẩn. **A2d – Hiện lại bác sĩ đã ẩn:** bệnh nhân tìm thấy lại, bác sĩ đăng nhập lại được. **A1a – Xem giờ làm của bác sĩ:** chọn bác sĩ, hệ thống hiện giờ làm trong tuần, chỉ xem để sắp xếp lịch chứ không sửa thay. **A4a – Email trùng hoặc thiếu thông tin:** báo lỗi. |
 
 ### UC22 – Quản lý chuyên khoa
 
 | Thuộc tính | Đặc tả |
 |---|---|
 | Mã / Tên | UC22 – Quản lý chuyên khoa |
-| Mô tả | Thêm, sửa, ẩn hoặc xóa chuyên khoa. |
+| Mô tả | Thêm, sửa, ẩn, hiện lại hoặc xóa chuyên khoa. |
 | Tác nhân | Admin/Lễ tân |
 | Sự kiện kích hoạt | Mở trang chuyên khoa. |
 | Use Case liên quan | UC05, UC07, UC21, UC-S02 |
 | Tiền điều kiện | Đã đăng nhập bằng tài khoản admin/lễ tân. |
 | Hậu điều kiện | Danh sách chuyên khoa được cập nhật. |
 | Luồng sự kiện chính | 1. Mở danh sách. 2. Chọn thêm hoặc sửa. 3. Nhập tên, mô tả. 4. Lưu. |
-| Luồng sự kiện phụ | **A2a – Xóa khoa đang có bác sĩ:** chỉ ẩn. **A2b – Xóa khoa chưa có bác sĩ:** xóa hẳn. **A4a – Tên trùng hoặc để trống:** báo lỗi. |
+| Luồng sự kiện phụ | **A2a – Xóa khoa đang có bác sĩ:** chỉ ẩn. **A2b – Xóa khoa chưa có bác sĩ:** xóa hẳn. **A2c – Hiện lại khoa đã ẩn:** bệnh nhân lọc được theo khoa đó như cũ. **A4a – Tên trùng hoặc để trống:** báo lỗi. |
 
 ### UC23 – Xem thống kê
 
@@ -598,7 +602,7 @@ Admin/lễ tân chỉ xem họ tên và thông tin liên hệ của bệnh nhân
 | Mã UC | Tên Use Case | Yêu cầu đặc biệt / ràng buộc |
 |---|---|---|
 | UC01 | Đăng ký | Email đổi về chữ thường rồi mới lưu, không trùng, mật khẩu băm trước khi lưu, chỉ tạo được tài khoản bệnh nhân. |
-| UC02 | Đăng nhập | Email nhập vào cũng đổi về chữ thường; vai trò lấy từ server, không tin dữ liệu phía client; token của Google phải được backend kiểm tra. |
+| UC02 | Đăng nhập | Email nhập vào cũng đổi về chữ thường; vai trò lấy từ server, không tin dữ liệu phía client; token của Google phải được backend kiểm tra. Trang chủ không gắn link tới `/staff/login`, nhưng bảo vệ thật là kiểm tra quyền ở từng API. |
 | UC04 | Hồ sơ cá nhân | Chỉ chủ hồ sơ được sửa. |
 | UC07 | AI gợi ý | Luôn hiện dòng không phải chẩn đoán, không lưu triệu chứng, key AI để trong .env. |
 | UC08 | Xem giờ trống | Không hiện ca đã đặt, đã khóa, đã qua. |
@@ -702,6 +706,7 @@ Mã quy tắc giữ giống mục 10 của Overview.
 | BR-20 | Không đến đúng ngày hẹn thì chuyển khác hẹn và ghi lý do; khám khác ngày thì thu thêm phí tại quầy; không xét giờ. | UC16, UC17 |
 | BR-21 | Chỉ bệnh nhân được đăng nhập bằng Google; email đã đăng ký bằng mật khẩu thì vẫn đăng nhập bằng mật khẩu. | UC02 |
 | BR-22 | Đặt lịch nhanh chỉ cần họ tên, số điện thoại; xem và hủy phải có số điện thoại kèm mã đặt lịch; mỗi số chỉ giữ 1 lịch sắp tới. | UC24, UC25 |
+| BR-23 | Bệnh nhân và nhân viên đăng nhập ở hai trang riêng; đăng nhập sai trang thì bị từ chối. | UC02, UC03 |
 
 ---
 
@@ -722,7 +727,7 @@ Mã NV và F lấy theo Overview.
 | **NV-01 – Tài khoản và hồ sơ** | F-01, F-02 | UC01, UC02, UC03, UC04 |
 | **NV-02 – Tìm bác sĩ** | F-03, F-04 | UC05, UC06 |
 | **NV-03 – AI gợi ý chuyên khoa** | F-05, F-03, F-04 | UC07 |
-| **NV-04 – Giờ làm của bác sĩ** | F-06, F-07 | UC13, UC14 |
+| **NV-04 – Giờ làm của bác sĩ** | F-06, F-07 | UC13, UC14, UC15 |
 | **NV-05 – Xem giờ trống** | F-08 | UC08 |
 | **NV-06 – Đặt lịch** | F-08, F-09, F-22 | UC08, UC09, UC24, UC25, UC-S01 |
 | **NV-07 – Theo dõi, hủy lịch** | F-10, F-11 | UC10, UC11 |

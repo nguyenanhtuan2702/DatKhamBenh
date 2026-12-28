@@ -80,6 +80,8 @@ Mấy thứ dưới đây **đề không nhắc tới**, nên không tính là b
 - Tích hợp SMS, email, Zalo hoặc thông báo đẩy.
 - Chấm công, tính lương bác sĩ.
 - Quản lý hàng đợi tại quầy hoặc số thứ tự khám.
+- Đăng nhập bằng OTP, xác thực hai lớp (MFA), nhật ký thao tác (audit log).
+- Vai trò dược sĩ, thu ngân.
 
 Chỉ làm thêm khi có yêu cầu mới, hoặc còn dư thời gian và muốn mở rộng.
 
@@ -115,7 +117,7 @@ Chỉ làm thêm khi có yêu cầu mới, hoặc còn dư thời gian và muố
 | Nhóm dữ liệu/thao tác | Bệnh nhân | Bác sĩ | Admin/Lễ tân |
 |---|---|---|---|
 | Hồ sơ cá nhân bệnh nhân | Xem/sửa hồ sơ của mình | Xem họ tên, thông tin liên hệ của bệnh nhân đặt lịch với mình | Xem họ tên, thông tin liên hệ để gọi cho bệnh nhân, không sửa hồ sơ |
-| Hồ sơ bác sĩ | Xem hồ sơ công khai | Xem thông tin của mình | CRUD toàn bộ bác sĩ |
+| Hồ sơ bác sĩ | Xem hồ sơ công khai | Xem thông tin của mình ở trang hồ sơ công khai, muốn sửa thì nhờ Admin/Lễ tân | CRUD toàn bộ bác sĩ |
 | Chuyên khoa | Xem/dùng để tìm kiếm | — | CRUD chuyên khoa |
 | Lịch làm việc bác sĩ | Xem giờ trống | Thiết lập lịch của mình | Xem lịch để sắp xếp, không sửa thay bác sĩ |
 | Lịch hẹn | Xem lịch của mình, hủy theo điều kiện | Xem lịch liên quan đến mình, cập nhật đã khám xong | Xem toàn hệ thống, lọc, xác nhận/hủy hộ |
@@ -226,6 +228,8 @@ flowchart TD
 
 Email đã đăng ký bằng mật khẩu thì không tự gộp, hệ thống báo đăng nhập bằng mật khẩu. Bác sĩ và Admin/Lễ tân không dùng cách này.
 
+**Đăng nhập của nhân viên:** Bác sĩ và Admin/Lễ tân vào trang riêng `/staff/login`, không có nút Google và nút đăng ký. Trang chủ là của khách và bệnh nhân nên không gắn link tới đó. Vẫn chung một web, chỉ khác đường dẫn. Đăng nhập sai trang thì bị từ chối.
+
 **Kết quả:** Bệnh nhân đăng nhập được, hồ sơ có đủ thông tin đề yêu cầu.
 
 **Trường hợp lỗi:** sai thông tin đăng nhập; tài khoản đã có; hồ sơ thiếu hoặc nhập sai định dạng; hết phiên đăng nhập; đăng nhập Google bị hủy hoặc lỗi.
@@ -307,7 +311,7 @@ Email đã đăng ký bằng mật khẩu thì không tự gộp, hệ thống b
 
 `NV-04 → F-06 Quản lý lịch làm việc → Xem lịch tuần/tháng / Thiết lập ngày làm việc / Thiết lập giờ bắt đầu-kết thúc / Thiết lập thời lượng slot`
 
-`NV-04 → F-07 Quản lý giờ nghỉ → Chặn một khung giờ / Chặn giờ nghỉ đột xuất / Xem các khung giờ đã chặn`
+`NV-04 → F-07 Quản lý giờ nghỉ → Chặn một khung giờ / Chặn giờ nghỉ đột xuất / Xem các khung giờ đã chặn / Mở lại giờ đã chặn`
 
 **Luồng thiết lập lịch định kỳ:**
 
@@ -326,6 +330,7 @@ Email đã đăng ký bằng mật khẩu thì không tự gộp, hệ thống b
 3. Bấm khóa giờ.
 4. Hệ thống cập nhật lại khung giờ đó.
 5. Giờ đã khóa không còn hiện là giờ trống cho bệnh nhân đặt.
+6. Không nghỉ nữa thì mở lại, bệnh nhân đặt được giờ đó như cũ.
 
 **Kết quả:** Lịch làm và giờ nghỉ được cập nhật, hệ thống dựa vào đó để biết ca nào đặt được.
 
@@ -559,9 +564,9 @@ Chấm 1–5 sao, bình luận không bắt buộc. Gửi rồi thì không sử
 
 **Tính năng và chức năng:**
 
-`NV-11 → F-18 Quản lý bác sĩ → Xem danh sách / Thêm bác sĩ / Cập nhật thông tin / Xóa hoặc ngừng hoạt động bác sĩ`
+`NV-11 → F-18 Quản lý bác sĩ → Xem danh sách / Xem giờ làm của bác sĩ / Thêm bác sĩ / Cập nhật thông tin / Xóa hoặc ngừng hoạt động bác sĩ / Hiện lại bác sĩ đã ngừng`
 
-`NV-11 → F-19 Quản lý chuyên khoa → Xem danh sách / Thêm chuyên khoa / Cập nhật chuyên khoa / Xóa hoặc ngừng hoạt động chuyên khoa`
+`NV-11 → F-19 Quản lý chuyên khoa → Xem danh sách / Thêm chuyên khoa / Cập nhật chuyên khoa / Xóa hoặc ngừng hoạt động chuyên khoa / Hiện lại chuyên khoa đã ngừng`
 
 **Luồng quản lý bác sĩ:**
 
@@ -582,7 +587,7 @@ Bác sĩ không tự đăng ký. Khi thêm bác sĩ thì Admin/Lễ tân tạo l
 
 **Lưu ý:** Đề yêu cầu CRUD cả bác sĩ lẫn chuyên khoa. Nhưng nếu đã có lịch hẹn mà xóa hẳn thì dữ liệu cũ bị đứt liên kết.
 
-Bác sĩ đã có lịch hẹn thì chỉ ẩn (ngừng hoạt động), chưa có lịch nào mới xóa hẳn. Nếu còn lịch sắp tới thì phải hủy hết rồi mới ẩn được. Chuyên khoa đang có bác sĩ cũng chỉ ẩn.
+Bác sĩ đã có lịch hẹn thì chỉ ẩn (ngừng hoạt động), chưa có lịch nào mới xóa hẳn. Nếu còn lịch sắp tới thì phải hủy hết rồi mới ẩn được. Chuyên khoa đang có bác sĩ cũng chỉ ẩn. Cả hai đã ẩn thì hiện lại được.
 
 ---
 
@@ -624,7 +629,7 @@ Bảng này gom lại các tính năng ở trên. Có tính năng dùng cho nhi�
 | F-04 | Hồ sơ bác sĩ | Bệnh nhân | Xem chuyên khoa, kinh nghiệm, đánh giá | NV-02 |
 | F-05 | Gợi ý chuyên khoa AI | Bệnh nhân; AI | Nhập triệu chứng, lấy gợi ý, hiển thị disclaimer, đi đến danh sách bác sĩ | NV-03 |
 | F-06 | Quản lý lịch làm việc | Bác sĩ | Xem tuần/tháng, thiết lập ngày và giờ làm việc, thiết lập độ dài slot | NV-04 |
-| F-07 | Quản lý giờ nghỉ | Bác sĩ | Chặn giờ, xem các giờ đã chặn | NV-04 |
+| F-07 | Quản lý giờ nghỉ | Bác sĩ | Chặn giờ, xem các giờ đã chặn, mở lại | NV-04 |
 | F-08 | Tra cứu lịch trống | Bệnh nhân | Chọn bác sĩ/ngày, xem calendar và slot còn trống | NV-05 |
 | F-09 | Đặt lịch khám | Bệnh nhân | Chọn bác sĩ, ngày, slot; xem tóm tắt; xác nhận | NV-06 |
 | F-10 | Quản lý lịch hẹn của tôi | Bệnh nhân | Xem lịch sắp tới, lịch đã qua và trạng thái | NV-07 |
@@ -635,8 +640,8 @@ Bảng này gom lại các tính năng ở trên. Có tính năng dùng cho nhi�
 | F-15 | Danh sách bệnh nhân trong ngày | Bác sĩ | Xem danh sách đặt lịch và thông tin liên hệ | NV-09 |
 | F-16 | Hoàn tất lịch khám | Bác sĩ | Đánh dấu đã khám xong hoặc khác hẹn | NV-09 |
 | F-17 | Đánh giá bác sĩ | Bệnh nhân | Rating, comment sau khi khám xong | NV-10 |
-| F-18 | Quản lý bác sĩ | Admin/Lễ tân | CRUD hồ sơ bác sĩ và thông tin chuyên khoa liên quan | NV-11 |
-| F-19 | Quản lý chuyên khoa | Admin/Lễ tân | CRUD chuyên khoa | NV-11 |
+| F-18 | Quản lý bác sĩ | Admin/Lễ tân | CRUD hồ sơ bác sĩ và thông tin chuyên khoa liên quan, ẩn/hiện lại, xem giờ làm của bác sĩ | NV-11 |
+| F-19 | Quản lý chuyên khoa | Admin/Lễ tân | CRUD chuyên khoa, ẩn/hiện lại | NV-11 |
 | F-20 | Thống kê lịch hẹn | Admin/Lễ tân | Thống kê số lịch hẹn/ngày | NV-12 |
 | F-21 | Thống kê bác sĩ | Admin/Lễ tân | Tổng hợp, xác định bác sĩ được đặt nhiều nhất | NV-12 |
 | F-22 | Đặt lịch nhanh (làm thêm) | Người chưa đăng nhập | Đặt bằng họ tên và số điện thoại, tra cứu và hủy bằng mã | NV-06 |
@@ -790,6 +795,7 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 | BR-20 | Không đến đúng ngày hẹn thì chuyển “khác hẹn” và ghi lý do; khám khác ngày thì thu thêm phí tại quầy; không xét giờ |
 | BR-21 | Chỉ bệnh nhân được đăng nhập bằng Google; email đã đăng ký bằng mật khẩu thì vẫn đăng nhập bằng mật khẩu |
 | BR-22 | Đặt lịch nhanh chỉ cần họ tên, số điện thoại; xem và hủy phải có số điện thoại kèm mã đặt lịch; mỗi số chỉ giữ 1 lịch sắp tới |
+| BR-23 | Bệnh nhân và nhân viên đăng nhập ở hai trang riêng; đăng nhập sai trang thì bị từ chối |
 
 ---
 
@@ -853,6 +859,7 @@ Không nên cho đổi từ `Cancelled` sang `Completed` hay ngược lại, đ�
 | Q-14 | Bác sĩ nghỉ làm thì các lịch đã đặt sau đó xử lý sao? | Tránh lịch không có người khám | Xử lý hết lịch sắp tới rồi mới cho ngừng |
 | Q-15 | Đăng nhập bằng cách nào? | Ảnh hưởng bảo mật và database | Dùng JWT (access token ngắn hạn, refresh token lưu database), bệnh nhân có thêm đăng nhập Google |
 | Q-16 | Chưa có tài khoản thì đặt được không? | Ảnh hưởng database và bảo mật | Làm thêm đặt lịch nhanh, xem và hủy bằng mã; đăng ký, đăng nhập vẫn giữ theo đề |
+| Q-17 | Nhân viên có đăng nhập chung chỗ với bệnh nhân không? | Ảnh hưởng giao diện và API đăng nhập | Tách riêng ở `/staff/login`, vẫn chung một web |
 
 ---
 
@@ -902,8 +909,9 @@ Danh sách này dùng để tự kiểm tra làm xong chưa, rút ra từ phạm
 - [ ] (Làm thêm) Đặt nhanh được, xem và hủy chỉ được khi đúng cả số điện thoại và mã.
 - [ ] Bệnh nhân tìm bác sĩ theo chuyên khoa, xem được hồ sơ, kinh nghiệm, đánh giá.
 - [ ] Bác sĩ đăng nhập được bằng tài khoản Admin/Lễ tân tạo.
+- [ ] Nhân viên chỉ đăng nhập được ở `/staff/login`, bệnh nhân chỉ đăng nhập được ở trang của bệnh nhân.
 - [ ] Bác sĩ cài được giờ làm, độ dài ca và xem lịch theo tuần/tháng.
-- [ ] Bác sĩ khóa được giờ nghỉ, giờ đã khóa không đặt mới được.
+- [ ] Bác sĩ khóa được giờ nghỉ, giờ đã khóa không đặt mới được, mở lại thì đặt được.
 - [ ] Bệnh nhân xem được giờ trống theo ngày của bác sĩ.
 - [ ] Bệnh nhân đặt được ca còn trống, không đặt trùng được.
 - [ ] Bệnh nhân xem được lịch sắp tới, lịch đã qua và trạng thái từng lịch.
@@ -914,7 +922,7 @@ Danh sách này dùng để tự kiểm tra làm xong chưa, rút ra từ phạm
 - [ ] Bác sĩ đánh dấu được đã khám xong.
 - [ ] Bác sĩ đánh dấu được khác hẹn và ghi lý do, khám xong lý do vẫn còn.
 - [ ] Chỉ lịch đã khám xong mới đánh giá được.
-- [ ] Admin/Lễ tân thêm, sửa, xóa (hoặc cho ngừng) bác sĩ và chuyên khoa đúng quy định.
+- [ ] Admin/Lễ tân thêm, sửa, xóa (hoặc cho ngừng, hiện lại) bác sĩ và chuyên khoa đúng quy định.
 - [ ] Trang thống kê hiện số lịch mỗi ngày và bác sĩ được đặt nhiều nhất, ghi rõ cách tính.
 - [ ] AI gợi ý được chuyên khoa và lúc nào cũng hiện dòng không phải chẩn đoán y khoa.
 - [ ] API có kiểm tra đăng nhập, phân quyền và đúng chủ dữ liệu.
