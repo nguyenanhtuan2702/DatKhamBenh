@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Tra cứu lịch đặt nhanh – Phòng khám Mây Xanh</title>
+</head>
+<body>
+<main class="page"><div class="wrap"><div class="hep">
+  <h1>Tra cứu lịch đặt nhanh</h1>
+  <p class="lead">Nhập số điện thoại và mã nhận được lúc đặt. Có tài khoản thì xem ở <a class="link" href="lich-cua-toi.html">Lịch hẹn của tôi</a>.</p>
+  <form novalidate>
+    <div class="note bad" role="alert" id="loi-chung" hidden style="margin-bottom:18px"></div>
+    <div class="field"><label for="sdt">Số điện thoại</label><input id="sdt" type="tel" autocomplete="tel" aria-describedby="sdt-loi"><p class="err" id="sdt-loi" hidden></p></div>
+    <div class="field"><label for="ma">Mã đặt lịch</label><input id="ma" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" style="text-transform:uppercase" aria-describedby="ma-loi"><p class="err" id="ma-loi" hidden></p></div>
+    <button class="btn full" type="submit">Xem lịch</button>
+  </form>
+  <p class="goi-y" style="margin-top:18px">Mất mã? Gọi <a class="link" href="tel:02855501234">028 5550 1234</a>, lễ tân tìm giúp bạn.</p>
+  <div id="kq" style="margin-top:32px" aria-live="polite"></div>
+</div></div></main>
+<dialog id="huy" aria-labelledby="huy-t"><h2 id="huy-t">Hủy lịch này?</h2><p id="huy-nd"></p>
+  <div class="acts"><button class="btn line" type="button" data-dong>Giữ lịch</button><button class="btn red" type="button" id="huy-ok">Hủy lịch</button></div></dialog>
+<script src="chung.js"></script>
+<script>
+dungTrang("tra-cuu.html");
+let dang = null, saiMay = 0;
+const TOI_DA = 5; // sai quá số lần này thì chặn tạm
+
+function ve() {
+  const l = layKham().find((x) => x.id === dang), b = BAC_SI.find((x) => x.id === l.bs);
+  $("#kq").innerHTML = `<h2>Lịch của ${sach(l.ten)}</h2><dl class="phieu" style="margin-block:16px"><div><dt>Bác sĩ</dt><dd>BS. ${sach(b.ten)}, ${sach(b.khoa)}</dd></div><div><dt>Thời gian</dt><dd>${l.gio} – ${gioXong(b, l.gio)}, ${thu(tuMa(l.ngay)).toLowerCase()} ${ngayViet(tuMa(l.ngay))}</dd></div><div><dt>Trạng thái</dt><dd><span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span></dd></div></dl>
+    ${l.tt !== "CONFIRMED" || conTieng(l) <= 0 ? "" : conTieng(l) >= 2 ? '<button class="btn line" type="button" id="mo-huy">Hủy lịch</button>' : '<div class="note">Còn dưới 2 tiếng nên không tự hủy được. Cần gấp thì gọi lễ tân.</div>'}`;
+  $("#mo-huy")?.addEventListener("click", () => { $("#huy-nd").textContent = `BS. ${b.ten}, ${khiNao(l)}. Hủy rồi thì ca này mở lại cho người khác đặt.`; $("#huy").showModal(); });
+}
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (saiMay >= TOI_DA) return;
+  const sdt = $("#sdt").value.trim(), ma = $("#ma").value.trim().toUpperCase();
+  const o1 = loiO($("#sdt"), !sdt ? "Bạn chưa nhập số điện thoại" : sdtDung(sdt) ? "" : "Số điện thoại gồm 10 số, bắt đầu bằng 0"), o2 = loiO($("#ma"), ma ? "" : "Bạn chưa nhập mã đặt lịch");
+  if (!o1 || !o2) return $(o1 ? "#ma" : "#sdt").focus();
+  const l = layKham().find((x) => x.nhanh && x.ma === ma && x.sdt === sdtDep(sdt));
+  $("#loi-chung").hidden = Boolean(l);
+  if (l) { saiMay = 0; dang = l.id; ve(); return $("#kq").scrollIntoView({ block: "center" }); }
+  $("#kq").innerHTML = ""; saiMay++;
+  // Không nói sai số hay sai mã, để người lạ không dò được
+  $("#loi-chung").textContent = saiMay >= TOI_DA ? "Bạn nhập sai nhiều lần nên tạm khóa tra cứu. Đợi ít phút rồi thử lại, hoặc gọi lễ tân." : "Không tìm thấy lịch khớp với số điện thoại và mã này.";
+  $("form button").disabled = saiMay >= TOI_DA;
+});
+$("#huy-ok").addEventListener("click", () => { $("#huy").close(); luuLich(String(dang), { tt: "CANCELLED" }); ve(); thongBao("Đã hủy lịch"); });
+</script>
+</body>
+</html>

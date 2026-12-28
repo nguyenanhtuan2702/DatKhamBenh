@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Hồ sơ cá nhân – Phòng khám Mây Xanh</title>
+</head>
+<body>
+<main class="page"><div class="wrap"><div class="hep" id="cho">
+  <h1>Hồ sơ cá nhân</h1>
+  <p class="lead">Bác sĩ và lễ tân dùng thông tin này để liên hệ khi bạn có lịch khám.</p>
+  <div class="note warn" id="thieu" hidden style="margin-top:22px">Cần có số điện thoại và ngày sinh thì mới đặt lịch được.</div>
+  <form novalidate>
+    <div class="field"><label for="email">Email đăng nhập</label><input id="email" readonly aria-describedby="email-gy"><p class="goi-y" id="email-gy">Email không đổi được.</p></div>
+    <div class="field"><label for="ten">Họ và tên</label><input id="ten" autocomplete="name" maxlength="100" aria-describedby="ten-loi"><p class="err" id="ten-loi" hidden></p></div>
+    <div class="hai-o">
+      <div class="field"><label for="sdt">Số điện thoại</label><input id="sdt" type="tel" autocomplete="tel" aria-describedby="sdt-loi"><p class="err" id="sdt-loi" hidden></p></div>
+      <div class="field"><label for="ns">Ngày sinh</label><input id="ns" type="date" autocomplete="bday" aria-describedby="ns-loi"><p class="err" id="ns-loi" hidden></p></div>
+    </div>
+    <div class="note bad" role="alert" id="loi-chung" hidden style="margin-bottom:16px"></div>
+    <div class="nut"><button class="btn" type="submit">Lưu thay đổi</button><button class="btn line" type="button" id="bo">Hủy</button></div>
+  </form>
+</div></div></main>
+<script src="chung.js"></script>
+<script>
+dungTrang("ho-so.html");
+let bn = benhNhan();
+const dich = trangVe("");
+if (!bn) $("#cho").innerHTML = `<h1>Hồ sơ cá nhân</h1><p class="lead">Bạn cần đăng nhập để xem hồ sơ của mình.</p><a class="btn" style="margin-top:24px" href="dang-nhap.html?ve=ho-so.html">Đăng nhập</a>`;
+else {
+  // Điền lại thông tin đang lưu, dùng lúc mở trang và lúc bấm Hủy
+  const dien = () => {
+    $("#email").value = bn.email; $("#ten").value = bn.ten; $("#sdt").value = bn.sdt ?? ""; $("#ns").value = ngayISO(bn.ngaySinh);
+    $("#thieu").hidden = Boolean(bn.sdt && bn.ngaySinh); ["ten", "sdt", "ns"].forEach((id) => loiO($("#" + id), ""));
+  };
+  dien(); $("#ns").max = HOM_NAY;
+  $("#bo").addEventListener("click", () => { if (dich) return (location.href = dich); dien(); thongBao("Đã giữ thông tin cũ"); });
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ten = $("#ten").value.trim(), sdt = $("#sdt").value.trim(), ns = $("#ns").value;
+    const kq = [loiO($("#ten"), ten ? "" : "Bạn chưa nhập họ tên"), loiO($("#sdt"), !sdt ? "Bạn chưa nhập số điện thoại" : sdtDung(sdt) ? "" : "Số điện thoại gồm 10 số, bắt đầu bằng 0"), loiO($("#ns"), loiNgaySinh(ns))];
+    const sai = kq.indexOf(false); if (sai >= 0) return $("#" + ["ten", "sdt", "ns"][sai]).focus();
+    const loi = biLoi("loi-luu"); $("#loi-chung").textContent = LOI_LUU; $("#loi-chung").hidden = !loi;
+    if (loi) return;
+    bn = { ...bn, ten, sdt: sdtDep(sdt), ngaySinh: ngayVN(ns) }; ghi("benh-nhan", bn);
+    if (dich) return (location.href = dich); // đang đặt lịch dở thì quay lại đặt tiếp
+    dien(); $(".me summary span").textContent = ten; thongBao("Đã lưu hồ sơ");
+  });
+}
+</script>
+</body>
+</html>

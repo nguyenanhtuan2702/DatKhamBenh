@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Lịch hẹn – Phòng khám Mây Xanh</title>
+<style>
+.nv .ds li > button.co-ngay { grid-template-columns: 104px 1fr auto; }
+.co-ngay time span { display: block; font-size: 15px; font-weight: 400; color: var(--muted); }
+@media (max-width: 1199px) { .nv .ds li > button { grid-template-columns: 64px 1fr auto; } }
+@media (max-width: 599px) { .nv .ds li > button { grid-template-columns: 68px 1fr; } .nv .ds li > button.co-ngay { grid-template-columns: 92px 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lịch hẹn</h1>
+  <p class="muted" id="tong" aria-live="polite"></p>
+  <div class="loc-hang">
+    <div class="field"><label for="f-bs">Bác sĩ</label><select id="f-bs"></select></div>
+    <div class="field"><label for="f-ngay">Ngày khám</label><input id="f-ngay" type="date"></div>
+    <div class="field"><label for="f-tt">Trạng thái</label><select id="f-tt"></select></div>
+    <button class="btn line small" type="button" id="moi-ngay" style="min-height:50px">Xem mọi ngày</button>
+  </div>
+  <div class="hai"><div><div id="ds"></div><div class="trang" id="trang"></div></div><section class="ct" id="ct" aria-label="Chi tiết lịch hẹn"></section></div>
+</main>
+<dialog id="huy" aria-labelledby="huy-t"><h2 id="huy-t">Hủy lịch hộ bệnh nhân?</h2><p id="huy-nd"></p>
+  <div class="acts"><button class="btn line" type="button" data-dong>Giữ lịch</button><button class="btn red" type="button" id="huy-ok">Hủy lịch</button></div></dialog>
+<script src="chung.js"></script>
+<script>
+dungTrangNhanVien("admin", "admin-lich-hen.html");
+const q = new URLSearchParams(location.search), MOI_TRANG = 10;
+const bsCua = (l) => BAC_SI.find((b) => b.id === l.bs) ?? { id: l.bs, ten: "đã xóa", khoa: "", phut: 30, ngay: [], khung: [] };
+const luc = () => `${ngayViet(BAY_GIO)} lúc ${hai(BAY_GIO.getHours())}:${hai(BAY_GIO.getMinutes())}`;
+let chon = null, trang = 1, chiSapToi = q.has("sap-toi"); // từ trang Bác sĩ bấm qua thì chỉ hiện lịch sắp tới
+$("#f-bs").innerHTML = `<option value="">Tất cả</option>${BAC_SI.map((b) => `<option value="${b.id}">${sach(b.ten)}</option>`).join("")}`;
+$("#f-tt").innerHTML = `<option value="">Tất cả</option>${Object.entries(TRANG_THAI).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}`;
+$("#f-bs").value = q.get("bs") ?? ""; $("#f-tt").value = q.get("tt") ?? ""; $("#f-ngay").value = q.has("bs") ? "" : HOM_NAY;
+
+function loc() {
+  const bs = $("#f-bs").value, ngay = $("#f-ngay").value, tt = $("#f-tt").value;
+  const ds = tatCaLich().filter((l) => (!bs || l.bs === Number(bs)) && (!ngay || l.ngay === ngay) && (!tt || l.tt === tt) && (!chiSapToi || conTieng(l) > 0));
+  // Xem một ngày thì theo giờ. Xem mọi ngày thì lịch sắp tới lên trước, lịch cũ xuống sau
+  if (ngay) return ds.sort(theoGio);
+  const toi = (l) => l.ngay >= HOM_NAY;
+  return [...ds.filter(toi).sort(theoGio), ...ds.filter((l) => !toi(l)).sort((a, b) => theoGio(b, a))];
+}
+function ve() {
+  const ds = loc(), ngay = $("#f-ngay").value, soTrang = Math.max(1, Math.ceil(ds.length / MOI_TRANG)); trang = Math.min(trang, soTrang);
+  const nay = ds.slice((trang - 1) * MOI_TRANG, trang * MOI_TRANG);
+  $("#tong").textContent = `${ngay ? (ngay === HOM_NAY ? "Hôm nay, " : "") + ngayViet(tuMa(ngay)) : chiSapToi ? "Sắp tới" : "Mọi ngày"}: ${ds.length} lịch`;
+  if (!nay.some((l) => l.id === chon)) chon = nay[0]?.id ?? null;
+  $("#ds").innerHTML = nay.length ? `<ul class="ds">${nay.map((l) => `<li><button type="button" class="${l.tt}-hang${ngay ? "" : " co-ngay"}" data-id="${l.id}" aria-pressed="${l.id === chon}"><time>${l.gio}${ngay ? "" : `<span>${ngayViet(tuMa(l.ngay))}</span>`}</time><b>${sach(l.ten)}<span class="phu">BS. ${sach(bsCua(l).ten)}</span></b>
+    <span class="nhan">${l.tt === "COMPLETED" && l.lyDo ? '<span class="tag OFF_SCHEDULE">Thu phí khám lại</span>' : ""}<span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span></span></button></li>`).join("")}</ul>` : `<div class="ds trong"><p>Không có lịch nào phù hợp. Thử đổi bộ lọc.</p></div>`;
+  $("#trang").hidden = soTrang < 2;
+  $("#trang").innerHTML = `<button class="btn line small" type="button" data-tr="-1"${trang === 1 ? " disabled" : ""}>Trang trước</button><span>Trang ${trang} / ${soTrang}</span><button class="btn line small" type="button" data-tr="1"${trang === soTrang ? " disabled" : ""}>Trang sau</button>`;
+  veCT(nay.find((l) => l.id === chon));
+}
+function veCT(l) {
+  $("#ct").hidden = !l; if (!l) return ($("#ct").innerHTML = "");
+  const b = bsCua(l), dong = (t, d) => `<div><dt>${t}</dt><dd>${d}</dd></div>`, sapToi = l.tt === "CONFIRMED" && conTieng(l) > 0;
+  $("#ct").innerHTML = `<h2>${sach(l.ten)}</h2><span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span><dl>
+    ${dong("Số điện thoại", l.sdt ? `<a class="link" href="tel:${l.sdt.replaceAll(" ", "")}">${l.sdt}</a>` : "Chưa có")}
+    ${dong("Bác sĩ", `BS. ${sach(b.ten)}`)}${dong("Giờ hẹn", `${l.gio} – ${gioXong(b, l.gio)}, ${thu(tuMa(l.ngay)).toLowerCase()} ${ngayViet(tuMa(l.ngay))}`)}
+    ${l.nhanh ? dong("Đặt nhanh, mã đặt lịch", l.ma) : l.ngaySinh ? dong("Ngày sinh", l.ngaySinh) : ""}
+    ${l.lyDo ? dong("Lý do khác hẹn", sach(l.lyDo)) : ""}${l.nhac ? dong("Đã gọi, bệnh nhân sẽ đến", `Lễ tân ghi ${l.nhac}`) : ""}${l.huyBoi ? dong("Đã hủy hộ", l.huyBoi) : ""}</dl>
+    ${l.tt === "COMPLETED" && l.lyDo ? '<div class="note warn">Bệnh nhân khám khác ngày hẹn, thu thêm phí khám lại tại quầy.</div>' : ""}
+    ${sapToi && !l.nhac ? '<button class="btn full" type="button" id="nhac">Xác nhận sẽ đến</button><p class="goi-y">Bấm sau khi đã gọi và bệnh nhân báo sẽ đến.</p>' : ""}
+    ${l.tt === "CONFIRMED" ? '<button class="btn line full" type="button" id="mo-huy">Hủy lịch hộ</button>' : ""}`;
+}
+$$("#f-bs, #f-ngay, #f-tt").forEach((x) => x.addEventListener("change", () => { trang = 1; chiSapToi = false; ve(); }));
+$("#moi-ngay").addEventListener("click", () => { $("#f-ngay").value = ""; trang = 1; chiSapToi = false; ve(); });
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-id]"), t = e.target.closest("[data-tr]");
+  if (h) { chon = h.dataset.id; ve(); $(`[data-id="${chon}"]`).focus({ preventScroll: true }); if (matchMedia("(max-width: 899px)").matches) $("#ct").scrollIntoView({ block: "start" }); }
+  if (t) { trang += Number(t.dataset.tr); chon = null; ve(); $("#ds").scrollIntoView({ block: "start" }); }
+  if (e.target.id === "nhac") { luuLich(chon, { nhac: luc() }); ve(); thongBao("Đã ghi bệnh nhân sẽ đến"); }
+  if (e.target.id === "mo-huy") { const l = tatCaLich().find((x) => x.id === chon); $("#huy-nd").textContent = `${l.ten}, ${khiNao(l)}, BS. ${bsCua(l).ten}. Ca này sẽ mở lại cho người khác đặt.`; $("#huy").showModal(); }
+});
+$("#huy-ok").addEventListener("click", () => { $("#huy").close(); luuLich(chon, { tt: "CANCELLED", huyBoi: `Lễ tân hủy ${luc()}` }); ve(); thongBao("Đã hủy lịch"); });
+ve();
+</script>
+</body>
+</html>

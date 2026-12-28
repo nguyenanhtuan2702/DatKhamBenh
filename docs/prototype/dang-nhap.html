@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Đăng nhập – Phòng khám Mây Xanh</title>
+<style>
+.login { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; padding-block: 56px 88px; }
+.side { background: var(--soft); border-radius: var(--radius); padding: 44px; }
+.side ul { margin-top: 24px; display: grid; gap: 18px; }
+.side li { display: flex; gap: 14px; }
+.side svg { color: var(--primary); }
+form { margin-top: 28px; }
+.or { display: flex; align-items: center; gap: 14px; margin-block: 22px; color: var(--muted); font-size: 16px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.gg { background: #fff; border-color: var(--field); color: var(--ink); }
+.gg:hover { background: #f3f6f7; border-color: var(--field); }
+.gg svg { width: 24px; height: 24px; }
+.more { margin-top: 24px; text-align: center; }
+@media (max-width: 1199px) { .login { gap: 40px; } .side { padding: 32px; } }
+@media (max-width: 899px) { .login { grid-template-columns: minmax(0, 480px); justify-content: center; padding-block: 36px 64px; } .side { display: none; } .gg { padding-inline: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap login">
+    <div>
+      <h1>Đăng nhập</h1>
+      <p class="lead" id="ly-do">Đăng nhập để đặt lịch và xem lịch hẹn của bạn.</p>
+      <form novalidate>
+        <div class="note" role="status" id="moi" hidden style="margin-bottom:18px">Tạo tài khoản xong rồi. Bạn đăng nhập để bắt đầu.</div>
+        <div class="note bad" role="alert" id="loi-chung" hidden style="margin-bottom:18px"></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" aria-describedby="email-loi"><p class="err" id="email-loi" hidden></p></div>
+        <div class="field"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" aria-describedby="mk-loi"><p class="err" id="mk-loi" hidden></p></div>
+        <button class="btn full" type="submit">Đăng nhập</button>
+      </form>
+      <div class="or">hoặc</div>
+      <button class="btn full gg" type="button" id="google">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.600 12.200c0-.800-.100-1.500-.200-2.200H12v4.200h6a5 5 0 0 1-2.200 3.300v2.800h3.600c2.100-1.900 3.200-4.800 3.200-8.100z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.600-2.800a6.700 6.700 0 0 1-10-3.500H2v2.900A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.700 14a6.600 6.600 0 0 1 0-4.100V7H2a11 11 0 0 0 0 9.900z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3.100.600 4.200 1.700l3.200-3.200A11 11 0 0 0 2 7l3.700 2.900A6.600 6.600 0 0 1 12 5.400z"/></svg>
+        Đăng nhập bằng Google</button>
+      <p class="more">Chưa có tài khoản? <a class="link" id="dang-ky" href="dang-ky.html">Đăng ký</a></p>
+    </div>
+    <aside class="side">
+      <h2>Có tài khoản, bạn làm được gì?</h2>
+      <ul id="loi-ich"></ul>
+    </aside>
+  </div>
+</main>
+<script src="chung.js"></script>
+<script>
+dungTrang("dang-nhap.html", false);
+$("#loi-ich").innerHTML = [["cal", "Đặt lịch với bác sĩ, giữ chỗ ngay"], ["list", "Xem lịch sắp tới và lịch đã khám"], ["clock", "Tự hủy lịch, trước giờ khám ít nhất 2 tiếng"], ["talk", "Nhờ AI gợi ý chuyên khoa"]]
+  .map(([i, t]) => `<li>${icon(i)}<span>${t}</span></li>`).join("");
+
+// Đang đặt lịch dở thì đăng nhập xong quay lại đúng chỗ
+const dich = trangVe("landing.html"), dangKy = doc("dang-ky", null);
+if (dich.startsWith("chon-ca")) $("#ly-do").textContent = "Đăng nhập để hoàn tất đặt lịch. Ca bạn chọn vẫn được nhớ.";
+$("#dang-ky").href = "dang-ky.html" + location.search;
+if (new URLSearchParams(location.search).has("moi") && dangKy) { $("#moi").hidden = false; $("#email").value = dangKy.email; }
+
+const baoLoi = (chu) => { $("#loi-chung").textContent = chu; $("#loi-chung").hidden = !chu; };
+if (XEM_LOI === "het-phien") baoLoi("Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.");
+function vao(bn) { ghi("benh-nhan", bn); location.href = dich; }
+// Gõ sai email thì báo ngay khi rời ô, không đợi bấm nút
+$("#email").addEventListener("blur", (e) => { const v = e.target.value.trim(); if (v) loiO(e.target, emailDung(v) ? "" : "Email chưa đúng, thiếu @ hoặc tên miền"); });
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = $("#email"), mk = $("#mk"), gt = email.value.trim().toLowerCase();
+  const a = loiO(email, !gt ? "Bạn chưa nhập email" : emailDung(gt) ? "" : "Email chưa đúng, ví dụ: ten@gmail.com");
+  const b = loiO(mk, mk.value ? "" : "Bạn chưa nhập mật khẩu");
+  if (!a || !b) return (a ? mk : email).focus();
+  // Tài khoản nhân viên không vào được bằng trang này, báo giống sai mật khẩu
+  const sai = gt.endsWith("@clinic.test");
+  baoLoi(sai ? "Email hoặc mật khẩu không đúng." : XEM_LOI === "ngung" ? "Tài khoản này đã ngừng hoạt động. Cần hỗ trợ thì gọi 028 5550 1234." : "");
+  if (!sai && XEM_LOI !== "ngung") vao(dangKy?.email === gt ? dangKy : { ten: "Nguyễn Thu Hà", email: gt, sdt: "0905 550 123", ngaySinh: "12/05/1996" });
+});
+// Google chỉ trả về tên và email, không có số điện thoại, ngày sinh
+$("#google").addEventListener("click", () => {
+  if (XEM_LOI === "google-loi") return baoLoi("Chưa đăng nhập được bằng Google. Bạn thử lại, hoặc dùng email và mật khẩu.");
+  if (XEM_LOI === "google-trung") return baoLoi("Email này đã đăng ký bằng mật khẩu. Bạn đăng nhập bằng email và mật khẩu nhé.");
+  vao({ ten: "Nguyễn Thu Hà", email: "thuha@example.com" });
+});
+</script>
+</body>
+</html>

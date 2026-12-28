@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Giờ làm việc – Phòng khám Mây Xanh</title>
+<style>
+@media (min-width: 1200px) { .nv .hai { grid-template-columns: 1fr 350px; } }
+.khoi { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.khoi h2 { font-size: 24px; }
+.do-dai { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-block: 18px 8px; }
+.khoi select { min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--field); border-radius: 10px; background: #fff; font: inherit; font-variant-numeric: tabular-nums; }
+.khoi select[aria-invalid="true"] { border-color: var(--danger); }
+.thu { display: grid; grid-template-columns: 116px 1fr; gap: 6px 10px; padding-block: 14px; border-top: 1px solid var(--line); align-items: start; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
+.tick input { width: 24px; height: 24px; accent-color: var(--primary); }
+.khung > * { flex: none; }
+.khung select { flex: 0 1 auto; }
+#tu-den select { flex: 1; padding-inline: 8px 4px; }
+.khung { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.nhe { flex: none; white-space: nowrap; min-height: 48px; padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--primary); font-weight: 600; cursor: pointer; }
+.nhe:hover { background: var(--soft); }
+.thu .nghi { min-height: 48px; display: flex; align-items: center; color: var(--muted); }
+.thu .err { grid-column: 2; }
+.khoa-ds li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.khoa-ds { margin-top: 14px; }
+.phai { display: grid; gap: 24px; }
+@media (min-width: 900px) and (max-width: 1199px) { .khoi { padding: 20px; } .thu { grid-template-columns: 1fr; } .thu .err { grid-column: 1; } }
+/* Máy tính bảng dọc: hai khối khóa giờ nằm cạnh nhau dưới lịch tuần */
+@media (min-width: 600px) and (max-width: 899px) { .phai { grid-template-columns: 1fr 1fr; align-items: start; } .khoi { padding: 22px; } }
+@media (max-width: 599px) { .khoi { padding: 20px 16px; } .thu { grid-template-columns: 1fr; } .thu .khung { gap: 6px; } .thu .khung select { padding-inline: 6px 0; } .thu .nhe { padding-inline: 6px; } .thu .err { grid-column: 1; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Giờ làm việc</h1>
+  <p class="muted">Bệnh nhân chỉ đặt được trong giờ bạn cài ở đây.</p>
+  <div class="hai">
+    <form class="khoi" id="tuan" novalidate>
+      <h2>Lịch hằng tuần</h2>
+      <div class="do-dai"><label for="phut"><b>Mỗi ca dài</b></label><select id="phut"></select></div>
+      <div id="cac-thu"></div>
+      <div class="note bad" role="alert" id="tuan-loi" hidden style="margin-block:8px 16px"></div>
+      <div class="nut"><button class="btn" type="submit">Lưu lịch tuần</button><button class="btn line" type="button" id="bo">Hủy thay đổi</button></div>
+    </form>
+    <div class="phai">
+      <form class="khoi" id="khoa" novalidate>
+        <h2>Khóa giờ nghỉ</h2>
+        <p class="muted" style="margin-block:6px 16px">Dùng khi nghỉ đột xuất. Giờ đã khóa thì không ai đặt được.</p>
+        <div class="field"><label for="k-ngay">Ngày nghỉ</label><input id="k-ngay" type="date" aria-describedby="k-ngay-loi"><p class="err" id="k-ngay-loi" hidden></p></div>
+        <label class="tick"><input type="checkbox" id="ca-ngay" checked>Nghỉ cả ngày</label>
+        <div class="khung" id="tu-den" hidden style="margin-top:8px"><label for="k-tu">Từ</label><select id="k-tu"></select><label for="k-den">đến</label><select id="k-den"></select></div>
+        <div class="field" style="margin-top:12px"><label for="ly-do">Lý do (không bắt buộc)</label><input id="ly-do" maxlength="255"></div>
+        <div class="note bad" role="alert" id="khoa-loi" hidden style="margin-bottom:16px"></div>
+        <button class="btn full" type="submit">Khóa giờ</button>
+      </form>
+      <section class="khoi"><h2>Giờ đang khóa</h2><ul class="khoa-ds" id="ds-khoa"></ul></section>
+    </div>
+  </div>
+</main>
+<script src="chung.js"></script>
+<script>
+dungTrangNhanVien("bac-si", "gio-lam-viec.html");
+const BS = BAC_SI[0], THU = [1, 2, 3, 4, 5, 6, 0], tenThu = (n) => (n ? `Thứ ${n + 1}` : "Chủ nhật");
+const chonGio = (v, them) => `<select ${them}>${Array.from({ length: 61 }, (_, i) => raGio(360 + i * 15)).map((g) => `<option${g === v ? " selected" : ""}>${g}</option>`).join("")}</select>`;
+const nguoi = (ds) => `<ul class="anh-huong">${ds.slice(0, 6).map((l) => `<li>${khiNao(l)}: ${sach(l.ten)}</li>`).join("")}${ds.length > 6 ? `<li>và ${ds.length - 6} lịch nữa</li>` : ""}</ul>`;
+const sapToi = () => tatCaLich().filter((l) => l.bs === BS.id && l.tt === "CONFIRMED" && conTieng(l) > 0).sort(theoGio);
+let g, loi = {};
+
+function moLai() { g = structuredClone(layGio(BS)); loi = {}; $("#tuan-loi").hidden = true; ve(); }
+function ve() {
+  $("#phut").innerHTML = [15, 20, 30, 45, 60].map((p) => `<option value="${p}"${p === g.phut ? " selected" : ""}>${p} phút</option>`).join("");
+  $("#cac-thu").innerHTML = THU.map((n) => { const k = g.tuan[n] ?? [];
+    return `<div class="thu"><label class="tick"><input type="checkbox" data-thu="${n}"${k.length ? " checked" : ""}>${tenThu(n)}</label>
+      <div>${k.length ? k.map(([t, d], i) => `<div class="khung">${chonGio(t, `data-o="${n},${i},0" aria-label="${tenThu(n)}, khung ${i + 1}, giờ bắt đầu"${loi[n] ? ' aria-invalid="true"' : ""}`)}<span>đến</span>${chonGio(d, `data-o="${n},${i},1" aria-label="${tenThu(n)}, khung ${i + 1}, giờ kết thúc"${loi[n] ? ' aria-invalid="true"' : ""}`)}${k.length > 1 ? `<button class="nhe" type="button" data-bot="${n},${i}" aria-label="Bỏ khung ${i + 1} của ${tenThu(n)}">Bỏ</button>` : ""}</div>`).join("") + (k.length === 1 ? `<button class="nhe" type="button" data-them="${n}">Thêm khung</button>` : "") : '<span class="nghi">Nghỉ</span>'}</div>
+      ${loi[n] ? `<p class="err">${loi[n]}</p>` : ""}</div>`; }).join("");
+}
+$("#tuan").addEventListener("change", (e) => {
+  if (e.target.id === "phut") g.phut = Number(e.target.value);
+  const o = e.target.dataset.o?.split(",").map(Number), t = e.target.dataset.thu;
+  if (o) g.tuan[o[0]][o[1]][o[2]] = e.target.value;
+  if (t) { if (e.target.checked) g.tuan[t] = [["08:00", "12:00"], ["13:00", "17:00"]]; else delete g.tuan[t]; delete loi[t]; ve(); $(`[data-thu="${t}"]`).focus(); }
+});
+$("#tuan").addEventListener("click", (e) => {
+  const b = e.target.dataset.bot?.split(",").map(Number), t = e.target.dataset.them;
+  if (b) { g.tuan[b[0]].splice(b[1], 1); ve(); $(`[data-thu="${b[0]}"]`).focus(); }
+  if (t) { g.tuan[t].push(["13:00", "17:00"]); ve(); $(`[data-o="${t},1,0"]`).focus(); }
+});
+$("#bo").addEventListener("click", () => { moLai(); thongBao("Đã trả về lịch đang dùng"); });
+
+// Kiểm tra theo UC13: giờ ngược, không chia hết, khung chồng nhau, lịch đã đặt không còn khớp ca nào
+$("#tuan").addEventListener("submit", (e) => {
+  e.preventDefault(); loi = {};
+  for (const [n, k] of Object.entries(g.tuan)) {
+    const s = k.map(([t, d]) => [raPhut(t), raPhut(d)]).sort((a, b) => a[0] - b[0]);
+    if (s.some(([t, d]) => d <= t)) loi[n] = "Giờ kết thúc phải sau giờ bắt đầu.";
+    else if (s.some(([t, d]) => (d - t) % g.phut)) loi[n] = `Khung giờ phải chia hết cho ca ${g.phut} phút.`;
+    else if (s.some(([t], i) => i && t < s[i - 1][1])) loi[n] = "Hai khung giờ đang chồng lên nhau.";
+  }
+  const o = $("#tuan-loi"); ve();
+  if (Object.keys(loi).length) { o.hidden = true; return $(`[data-o="${Object.keys(loi)[0]},0,0"]`).focus(); }
+  const cu = layGio(BS).phut, lech = sapToi().filter((l) => g.phut !== cu || !chia(g.tuan[tuMa(l.ngay).getDay()] ?? [], g.phut).includes(l.gio));
+  o.hidden = !lech.length;
+  if (lech.length) return (o.innerHTML = `<div>Chưa lưu được vì ${lech.length} lịch sắp tới không khớp giờ mới. Nhờ lễ tân gọi bệnh nhân đổi lịch trước.${nguoi(lech)}</div>`);
+  for (const n in g.tuan) g.tuan[n].sort((a, b) => a[0].localeCompare(b[0]));
+  ghi("gio-" + BS.id, g); ve(); thongBao("Đã lưu lịch tuần");
+});
+
+// ----- Khóa giờ nghỉ (UC14) -----
+$("#k-ngay").min = HOM_NAY; $("#k-tu").outerHTML = chonGio("08:00", 'id="k-tu"'); $("#k-den").outerHTML = chonGio("12:00", 'id="k-den"');
+$("#ca-ngay").addEventListener("change", (e) => ($("#tu-den").hidden = e.target.checked));
+function veKhoa() {
+  const ds = layGioKhoa().filter((k) => k.bs === BS.id && k.ngay >= HOM_NAY).sort((a, b) => (a.ngay + a.tu).localeCompare(b.ngay + b.tu));
+  $("#ds-khoa").innerHTML = ds.length ? ds.map((k) => `<li><div><b>${thu(tuMa(k.ngay))}, ${ngayViet(tuMa(k.ngay))}</b><br>${k.tu} – ${k.den}${k.lyDo ? `<br><span class="muted">${sach(k.lyDo)}</span>` : ""}</div><button class="btn line small" type="button" data-mo-khoa="${k.id}">Mở lại</button></li>`).join("") : "<li>Chưa khóa giờ nào.</li>";
+}
+$("#khoa").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const ngay = $("#k-ngay").value, o = $("#khoa-loi"), bao = (html) => { o.innerHTML = `<div>${html}</div>`; o.hidden = false; };
+  o.hidden = true;
+  if (!loiO($("#k-ngay"), !ngay ? "Bạn chưa chọn ngày" : ngay < HOM_NAY ? "Ngày này đã qua" : !(layGio(BS).tuan[tuMa(ngay).getDay()] ?? []).length ? "Ngày này bạn vốn không làm việc" : "")) return $("#k-ngay").focus();
+  const k = layGio(BS).tuan[tuMa(ngay).getDay()], caNgay = $("#ca-ngay").checked;
+  const tu = caNgay ? k.map((x) => x[0]).sort()[0] : $("#k-tu").value, den = caNgay ? k.map((x) => x[1]).sort().at(-1) : $("#k-den").value;
+  if (den <= tu) return bao("Giờ kết thúc phải sau giờ bắt đầu.");
+  if (!caNgay && tuMa(ngay, tu) < BAY_GIO) return bao("Giờ này đã qua, bạn chọn giờ khác.");
+  const vuong = sapToi().filter((l) => l.ngay === ngay && l.gio < den && gioXong(BS, l.gio) > tu);
+  if (vuong.length) return bao(`Chưa khóa được vì đã có ${vuong.length} người đặt. Nhờ lễ tân gọi và hủy hộ, rồi khóa lại.${nguoi(vuong)}`);
+  if (layGioKhoa().some((x) => x.bs === BS.id && x.ngay === ngay && x.tu < den && x.den > tu)) return bao("Khoảng này đã khóa rồi.");
+  const ds = layGioKhoa(); ghi("gio-khoa", [...ds, { id: Math.max(0, ...ds.map((x) => x.id)) + 1, bs: BS.id, ngay, tu, den, lyDo: $("#ly-do").value.trim() }]);
+  e.target.reset(); $("#tu-den").hidden = true; veKhoa(); thongBao("Đã khóa giờ");
+});
+$("#ds-khoa").addEventListener("click", (e) => { const id = Number(e.target.dataset.moKhoa); if (id) { ghi("gio-khoa", layGioKhoa().filter((k) => k.id !== id)); veKhoa(); thongBao("Đã mở lại, bệnh nhân đặt được giờ này"); } });
+moLai(); veKhoa();
+</script>
+</body>
+</html>

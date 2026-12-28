@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Bác sĩ – Phòng khám Mây Xanh</title>
+<style>.nv .ds li > button { grid-template-columns: 1fr auto; } .nv .ds .nhan .tag { white-space: nowrap; }
+@media (max-width: 599px) { .nv .ds li > button { grid-template-columns: 1fr; } .nv .ds .nhan { grid-column: 1; } }</style>
+</head>
+<body>
+<main>
+  <div class="dau"><div><h1>Bác sĩ</h1><p class="muted" id="tong"></p></div><button class="btn" type="button" id="them">Thêm bác sĩ</button></div>
+  <div class="hai"><ul class="ds" id="ds"></ul><section class="ct" id="ct" aria-label="Thông tin bác sĩ"></section></div>
+</main>
+<dialog id="xoa" aria-labelledby="x-t"><h2 id="x-t"></h2><p id="x-nd"></p>
+  <div class="acts"><button class="btn line" type="button" data-dong>Quay lại</button><button class="btn red" type="button" id="x-ok"></button></div></dialog>
+<script src="chung.js"></script>
+<script>
+dungTrangNhanVien("admin", "admin-bac-si.html");
+let ds = BAC_SI, chon = ds[0]?.id, sua = false; // sua: false là đang xem, true là đang mở form
+const lichCua = (id) => tatCaLich().filter((l) => l.bs === id);
+const sapToi = (id) => lichCua(id).filter((l) => l.tt === "CONFIRMED" && conTieng(l) > 0);
+const luu = (moi) => { ds = moi; ghi("bac-si", ds); };
+
+function ve() {
+  const an = ds.filter((b) => b.an).length;
+  $("#tong").textContent = `${ds.length} bác sĩ${an ? `, ${an} đang ẩn` : ""}`;
+  $("#ds").innerHTML = ds.map((b) => `<li><button type="button" class="${b.an ? "CANCELLED-hang" : ""}" data-id="${b.id}" aria-pressed="${b.id === chon}"><b>BS. ${sach(b.ten)}<span class="phu">${sach(b.khoa)}</span></b><span class="nhan">${b.an ? '<span class="tag CANCELLED">Đang ẩn</span>' : '<span class="tag COMPLETED">Đang nhận lịch</span>'}</span></button></li>`).join("");
+  sua ? veForm(ds.find((b) => b.id === chon)) : veXem(ds.find((b) => b.id === chon));
+}
+// Giờ làm trong tuần, mỗi thứ một dòng. Lễ tân chỉ xem để sắp xếp lịch
+const gioLam = (b) => { const t = layGio(b).tuan; return [1, 2, 3, 4, 5, 6, 0].filter((n) => t[n]?.length).map((n) => `${n ? "Thứ " + (n + 1) : "Chủ nhật"}: ${t[n].map((k) => k.join(" – ")).join(", ")}`).join("<br>") || "Chưa cài"; };
+function veXem(b) {
+  $("#ct").hidden = !b; if (!b) return ($("#ct").innerHTML = "");
+  const n = sapToi(b.id).length;
+  $("#ct").innerHTML = `<h2>BS. ${sach(b.ten)}</h2><dl><div><dt>Chuyên khoa</dt><dd>${sach(b.khoa)}</dd></div><div><dt>Kinh nghiệm</dt><dd>${sach(b.kinhNghiem || "Chưa ghi")}</dd></div><div><dt>Giới thiệu</dt><dd>${sach(b.gioiThieu || "Chưa ghi")}</dd></div><div><dt>Email đăng nhập</dt><dd>${sach(b.email)}</dd></div><div><dt>Giờ làm việc, bác sĩ tự cài</dt><dd>${gioLam(b)}</dd></div><div><dt>Lịch sắp tới</dt><dd>${n} lịch</dd></div></dl>
+    <button class="btn full" type="button" id="sua">Sửa thông tin</button>${b.an ? '<button class="btn line full" type="button" id="hien">Hiện lại</button>' : '<button class="btn line full" type="button" id="mo-xoa">Xóa hoặc ẩn</button>'}
+    <div class="note bad" role="alert" id="loi-chung" hidden></div>`;
+}
+function veForm(b) {
+  const o = (id, nhan, gt, them = "") => `<div class="field"><label for="${id}">${nhan}</label><input id="${id}" value="${sach(gt ?? "")}" aria-describedby="${id}-loi" ${them}><p class="err" id="${id}-loi" hidden></p></div>`;
+  $("#ct").hidden = false;
+  $("#ct").innerHTML = `<h2>${b ? "Sửa thông tin" : "Thêm bác sĩ"}</h2><form novalidate>${o("ten", "Họ và tên", b?.ten, 'maxlength="100"')}
+    <div class="field"><label for="khoa">Chuyên khoa</label><select id="khoa">${KHOA.filter((k) => !k.an || k.ten === b?.khoa).map((k) => `<option${k.ten === b?.khoa ? " selected" : ""}>${sach(k.ten)}</option>`).join("")}</select></div>
+    ${o("kn", "Kinh nghiệm", b?.kinhNghiem, 'placeholder="Ví dụ: 10 năm kinh nghiệm"')}<div class="field"><label for="gt">Giới thiệu (không bắt buộc)</label><textarea id="gt">${sach(b?.gioiThieu ?? "")}</textarea></div>
+    ${b ? "" : o("email", "Email đăng nhập", "", 'type="email" autocomplete="off" maxlength="150"') + o("mk", "Mật khẩu ban đầu", "", 'autocomplete="off"') + '<p class="goi-y" style="margin:0 0 6px">Ít nhất 8 ký tự. Bạn đưa trực tiếp email và mật khẩu này cho bác sĩ.</p>'}
+    <button class="btn full" type="submit">${b ? "Lưu thay đổi" : "Thêm bác sĩ"}</button><button class="btn line full" type="button" id="thoi">Hủy</button></form>`;
+  $("#ten").focus();
+  $("#ct form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = (id) => $("#" + id)?.value.trim() ?? "", email = v("email").toLowerCase();
+    const kt = [["ten", v("ten") ? "" : "Bạn chưa nhập họ tên"], ["kn", v("kn") ? "" : "Bạn chưa nhập kinh nghiệm"]];
+    if (!b) kt.push(["email", !email ? "Bạn chưa nhập email" : !emailDung(email) ? "Email chưa đúng" : ds.some((x) => x.email === email) || ["admin@clinic.test", "thuha@example.com"].includes(email) ? "Email này đã được dùng" : ""], ["mk", $("#mk").value.length >= 8 ? "" : "Mật khẩu cần ít nhất 8 ký tự"]);
+    const sai = kt.filter(([id, l]) => !loiO($("#" + id), l)); if (sai.length) return $("#" + sai[0][0]).focus();
+    const chung = { ten: v("ten"), khoa: v("khoa"), kinhNghiem: v("kn"), gioiThieu: v("gt") };
+    if (b) luu(ds.map((x) => (x.id === b.id ? { ...x, ...chung } : x)));
+    else { chon = Math.max(0, ...ds.map((x) => x.id), ...tatCaLich().map((l) => l.bs)) + 1; luu([...ds, { id: chon, email, ...chung, lich: "Chưa cài giờ làm", ngay: [], khung: [], phut: 30, danhGia: [], toc: 0, kinh: 0 }]); }
+    sua = false; ve(); thongBao(b ? "Đã lưu" : "Đã thêm bác sĩ");
+  });
+}
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-id]"), b = ds.find((x) => x.id === chon), keo = () => { if (matchMedia("(max-width: 899px)").matches) $("#ct").scrollIntoView({ block: "start" }); };
+  if (h) { chon = Number(h.dataset.id); sua = false; ve(); $(`[data-id="${chon}"]`).focus({ preventScroll: true }); keo(); }
+  if (e.target.id === "them") { chon = null; sua = true; ve(); keo(); }
+  if (e.target.id === "sua") { sua = true; ve(); }
+  if (e.target.id === "thoi") { sua = false; chon ??= ds[0]?.id; ve(); }
+  if (e.target.id === "hien") { luu(ds.map((x) => (x.id === chon ? { ...x, an: false } : x))); ve(); thongBao("Bác sĩ đã nhận lịch lại"); }
+  if (e.target.id === "mo-xoa") {
+    // UC21: còn lịch sắp tới thì chưa cho ẩn, có lịch cũ thì chỉ ẩn, chưa có lịch nào mới xóa hẳn
+    const n = sapToi(b.id).length, o = $("#loi-chung"); o.hidden = !n;
+    if (n) return (o.innerHTML = `<span>Còn ${n} lịch sắp tới. Phải hủy hết các lịch này thì mới ẩn được. <a class="link" style="color:inherit" href="admin-lich-hen.html?bs=${b.id}&tt=CONFIRMED&sap-toi=1">Xem các lịch đó</a></span>`);
+    const cu = lichCua(b.id).length;
+    $("#x-t").textContent = cu ? "Ẩn bác sĩ này?" : "Xóa hẳn bác sĩ này?"; $("#x-ok").textContent = cu ? "Ẩn bác sĩ" : "Xóa hẳn";
+    $("#x-nd").textContent = cu ? `BS. ${b.ten} đã có ${cu} lịch cũ nên chỉ ẩn được. Bệnh nhân không tìm thấy bác sĩ này nữa, bạn hiện lại lúc nào cũng được.` : `BS. ${b.ten} chưa có lịch nào. Xóa thì mất luôn tài khoản và không lấy lại được.`;
+    $("#xoa").showModal();
+  }
+});
+$("#x-ok").addEventListener("click", () => {
+  $("#xoa").close(); const cu = lichCua(chon).length;
+  if (cu) luu(ds.map((x) => (x.id === chon ? { ...x, an: true } : x))); else { luu(ds.filter((x) => x.id !== chon)); chon = ds[0]?.id; }
+  ve(); thongBao(cu ? "Đã ẩn bác sĩ" : "Đã xóa bác sĩ");
+});
+ve();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Thống kê – Phòng khám Mây Xanh</title>
+<style>
+.khoi { margin-top: 24px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.khoi h2 { font-size: 22px; }
+.bieu { position: relative; height: 260px; margin: 34px 0 0 38px; }
+.vach { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.vach span { position: absolute; right: calc(100% + 10px); top: -12px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cot { position: absolute; inset: 0; display: flex; }
+.cot li { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.cot li:hover, .cot li:focus-visible { background: var(--page); }
+.cot i { flex: none; width: min(28px, 70%); background: var(--primary); border-radius: 4px 4px 0 0; }
+/* Số ghi phía trên cột, đặt absolute để không ép cột thấp xuống */
+.cot em { position: absolute; font-style: normal; font-weight: 600; font-size: 16px; }
+.cot .tip { display: none; position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 2; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.4; white-space: nowrap; }
+.cot li:first-child .tip { left: 0; transform: none; } .cot li:last-child .tip { left: auto; right: 0; transform: none; }
+.cot li:hover .tip, .cot li:focus-visible .tip { display: block; }
+.nhan-x { display: flex; margin: 8px 0 0 38px; font-size: 15px; color: var(--muted); }
+.nhan-x span { flex: 1; text-align: center; white-space: nowrap; overflow: visible; }
+.hang li { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: center; padding-block: 10px; }
+.hang li + li { border-top: 1px solid var(--line); }
+.hang .thanh { display: flex; align-items: center; gap: 10px; }
+.hang i { flex: none; height: 18px; min-width: 2px; background: var(--primary); border-radius: 0 4px 4px 0; }
+.hang b { white-space: nowrap; }
+details.bang { margin-top: 18px; } details.bang summary { min-height: 44px; display: inline-flex; align-items: center; color: var(--primary); font-weight: 600; cursor: pointer; }
+.bang table { border-collapse: collapse; } .bang th, .bang td { padding: 8px 28px 8px 0; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+@media (max-width: 599px) { .khoi { padding: 20px 16px; } .bieu, .nhan-x { margin-left: 28px; } .bieu { height: 200px; } .hang li { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thống kê</h1>
+  <p class="muted">Đếm theo ngày khám, không tính lịch đã hủy.</p>
+  <div class="loc-hang">
+    <div class="field"><label for="tu">Từ ngày</label><input id="tu" type="date" aria-describedby="tu-loi"></div>
+    <div class="field"><label for="den">Đến ngày</label><input id="den" type="date"></div>
+    <button class="btn line small" type="button" data-nhanh="7" style="min-height:50px">7 ngày qua</button><button class="btn line small" type="button" data-nhanh="14" style="min-height:50px">14 ngày qua</button>
+  </div>
+  <p class="err" id="tu-loi" hidden style="margin-top:10px"></p>
+  <div id="kq" aria-live="polite"></div>
+</main>
+<script src="chung.js"></script>
+<script>
+dungTrangNhanVien("admin", "admin-thong-ke.html");
+const homQua = congNgay(BAY_GIO, -1);
+function datKhoang(n) { $("#tu").value = maNgay(congNgay(homQua, 1 - n)); $("#den").value = maNgay(homQua); ve(); }
+function ve() {
+  const tu = $("#tu").value, den = $("#den").value;
+  const loi = !tu || !den ? "Bạn chọn đủ hai ngày" : tu > den ? "Ngày bắt đầu phải trước ngày kết thúc" : (tuMa(den) - tuMa(tu)) / 864e5 > 61 ? "Chọn tối đa 2 tháng để biểu đồ còn đọc được" : "";
+  if (!loiO($("#tu"), loi)) return ($("#kq").innerHTML = "");
+  const ds = tatCaLich().filter((l) => l.tt !== "CANCELLED" && l.ngay >= tu && l.ngay <= den), ngay = [];
+  for (let d = tuMa(tu); maNgay(d) <= den; d = congNgay(d, 1)) ngay.push({ d, n: ds.filter((l) => l.ngay === maNgay(d)).length });
+  const lon = Math.max(...ngay.map((x) => x.n)), buoc = [1, 2, 5, 10, 20, 50].find((b) => lon / b <= 4) ?? 100, dinh = Math.max(buoc, Math.ceil(lon / buoc) * buoc);
+  const cach = Math.ceil(ngay.length / (innerWidth < 600 ? 5 : innerWidth < 1200 ? 7 : 14)), daGhi = ngay.findIndex((x) => x.n === lon);
+  const bs = BAC_SI.map((b) => ({ b, n: ds.filter((l) => l.bs === b.id).length })).sort((a, b) => b.n - a.n), nhat = bs[0]?.n || 1;
+  $("#kq").innerHTML = `<section class="khoi"><h2>Số lịch mỗi ngày</h2><p class="muted">Tổng ${ds.length} lịch trong ${ngay.length} ngày</p>
+    <div class="bieu">${Array.from({ length: dinh / buoc + 1 }, (_, i) => `<div class="vach" style="bottom:${(i * buoc / dinh) * 100}%"><span>${i * buoc}</span></div>`).join("")}
+      <ol class="cot">${ngay.map((x, i) => `<li tabindex="0" aria-label="${thu(x.d)} ${ngayViet(x.d)}: ${x.n} lịch">${lon && i === daGhi ? `<em style="bottom:${(x.n / dinh) * 100}%">${x.n}</em>` : ""}<i style="height:${(x.n / dinh) * 100}%"></i><span class="tip" style="bottom:calc(${(x.n / dinh) * 100}% + 8px)"><b>${x.n} lịch</b><br>${thu(x.d)}, ${ngayViet(x.d)}</span></li>`).join("")}</ol></div>
+    <div class="nhan-x" aria-hidden="true">${ngay.map((x, i) => `<span>${i % cach ? "" : ngayViet(x.d).slice(0, 5)}</span>`).join("")}</div>
+    <details class="bang"><summary>Xem dạng bảng</summary><table><thead><tr><th>Ngày khám</th><th>Số lịch</th></tr></thead><tbody>${ngay.map((x) => `<tr><td>${thu(x.d)}, ${ngayViet(x.d)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details></section>
+    <section class="khoi"><h2>Bác sĩ được đặt nhiều nhất</h2><ol class="hang" style="margin-top:12px">${bs.map(({ b, n }) => `<li><span>BS. ${sach(b.ten)}</span><span class="thanh"><i style="width:calc((100% - 84px) * ${n / nhat})"></i><b>${n} lịch</b></span></li>`).join("")}</ol></section>`;
+}
+$("#tu").addEventListener("change", ve); $("#den").addEventListener("change", ve);
+$$("[data-nhanh]").forEach((x) => x.addEventListener("click", () => datKhoang(Number(x.dataset.nhanh))));
+datKhoang(14);
+</script>
+</body>
+</html>

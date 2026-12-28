@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Chọn giờ khám – Phòng khám Mây Xanh</title>
+<style>
+.lui { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 8px; color: var(--primary); font-weight: 600; }
+.lui:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lui svg { width: 20px; height: 20px; }
+.dat { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; margin-top: 28px; }
+.bs { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center; }
+.bs svg.face { width: 150px; height: 150px; border-radius: var(--radius); }
+.bs b.khoa { color: var(--primary); }
+h2 { font-size: 23px; margin: 36px 0 14px; }
+.ngay { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.ngay button, .ca button { border: 1.5px solid var(--field); border-radius: 12px; background: #fff; cursor: pointer; transition: background .15s, border-color .15s; }
+.ngay button { min-height: 92px; padding: 8px 4px; display: grid; place-content: center; justify-items: center; line-height: 1.35; font-size: 16px; }
+.ngay b { font-size: 22px; }
+.ngay small { font-size: 15px; color: var(--muted); }
+.ngay button:hover:not(:disabled), .ca button:hover { background: var(--soft); border-color: var(--primary); }
+.ngay button:disabled { background: #eef3f4; border-color: var(--line); color: #52666f; cursor: not-allowed; }
+.ngay [aria-pressed="true"], .ca [aria-pressed="true"] { background: var(--primary) !important; border-color: var(--primary); color: #fff; }
+.ngay [aria-pressed="true"] small { color: #fff; }
+.ca h3 { font-size: 18px; margin: 18px 0 10px; }
+.ca div { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.ca button { min-height: 54px; font-weight: 600; font-size: 18px; font-variant-numeric: tabular-nums; }
+.tom { position: sticky; top: 104px; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.tom h2 { margin: 0 0 16px; }
+dl div { padding-block: 11px; border-top: 1px solid var(--line); }
+dt { color: var(--muted); font-size: 16px; }
+dd { font-weight: 600; }
+.tom .btn { margin-top: 14px; padding-inline: 10px; }
+.tom .nho { margin-top: 14px; font-size: 16px; color: var(--muted); }
+.dg li { padding-block: 16px; border-top: 1px solid var(--line); }
+.xong { max-width: 620px; margin-inline: auto; }
+.xong .dau { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); margin-bottom: 20px; }
+.xong dl { margin-block: 24px; padding: 8px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.xong dl div:first-child { border-top: 0; }
+.xong .acts { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 1199px) { .dat { grid-template-columns: 1fr 310px; gap: 24px; } .tom { padding: 22px; } .ngay { gap: 6px; } .ngay button { padding-inline: 2px; font-size: 15px; white-space: nowrap; } .ngay b { font-size: 20px; } }
+@media (max-width: 899px) { .dat { grid-template-columns: 1fr; } .tom { position: static; scroll-margin-top: 90px; } }
+@media (max-width: 599px) {
+  .bs { grid-template-columns: 96px 1fr; gap: 16px; align-items: start; } .bs svg.face { width: 96px; height: 112px; } .bs h1 { font-size: 25px; }
+  .ngay { grid-template-columns: repeat(4, 1fr); } .ngay button { padding-inline: 2px; font-size: 15px; white-space: nowrap; } .ngay b { font-size: 20px; } .ca div { grid-template-columns: repeat(3, 1fr); } .tom { padding: 22px; } .xong .btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+<main class="page"><div class="wrap" id="cho"></div></main>
+<script src="chung.js"></script>
+<script>
+dungTrang("bac-si.html", false);
+const q = new URLSearchParams(location.search);
+const b = BAC_SI_HIEN.find((x) => x.id === Number(q.get("bs"))) ;
+const bn = benhNhan(), duHoSo = Boolean(bn?.sdt && bn?.ngaySinh);
+if (b) moTrang();
+else $("#cho").innerHTML = `<h1>Bác sĩ này không còn nhận lịch</h1><p class="lead">Có thể bác sĩ đã nghỉ, hoặc đường dẫn chưa đúng. Bạn chọn bác sĩ khác nhé.</p><a class="btn" style="margin-top:24px" href="bac-si.html">Tìm bác sĩ khác</a>`;
+
+function moTrang() {
+  document.title = `BS. ${b.ten} – Chọn giờ khám`;
+
+  // 14 ngày tới. Vừa vào thì mở sẵn ngày gần nhất còn ca, hoặc ngày đang chọn dở trước khi đăng nhập
+  const cacNgay = Array.from({ length: 14 }, (_, i) => congNgay(BAY_GIO, i));
+  let ngay = cacNgay.some((d) => maNgay(d) === q.get("ngay")) ? q.get("ngay") : maNgay(caGanNhat(b)?.d ?? BAY_GIO);
+  let gio = caTrong(b, ngay).includes(q.get("gio")) ? q.get("gio") : "";
+  let daMat = []; // ca vừa bị người khác đặt mất
+
+  $("#cho").innerHTML = `
+    <a class="lui" href="bac-si.html">${icon("back")}Danh sách bác sĩ</a>
+    <div class="bs">${khuonMat(b)}<div><h1>BS. ${sach(b.ten)}</h1><b class="khoa">${sach(b.khoa)}</b><p>${sach([b.kinhNghiem, b.gioiThieu].filter(Boolean).join(". "))}</p><p class="muted">${chuDiem(b)}</p></div></div>
+    <div class="dat">
+      <div>
+        <h2 style="margin-top:0">Chọn ngày</h2><div class="ngay"></div>
+        <h2 id="tieu-de-ca"></h2><div class="ca" aria-live="polite"></div>
+        <h2>Bệnh nhân nói gì</h2>
+        ${danhGia(b).length ? `<ul class="dg">${danhGia(b).map(([s, t, n]) => `<li><b>${s}/5</b> <span class="muted">ngày ${n}</span>${t ? `<p>${sach(t)}</p>` : ""}</li>`).join("")}</ul>` : `<p class="muted">Chưa có đánh giá.</p>`}
+      </div>
+      <aside class="tom" id="tom" aria-label="Lịch bạn đang chọn"></aside>
+    </div>`;
+
+  const conLai = () => caTrong(b, ngay).filter((g) => !daMat.includes(ngay + g));
+
+  function veNgay() {
+    $(".ngay").innerHTML = cacNgay.map((d) => {
+      const ma = maNgay(d), so = caTrong(b, ma).length;
+      const chu = so ? `${so} ca` : caLam(b, ma).length ? "Hết ca" : "Nghỉ";
+      return `<button type="button" data-ngay="${ma}" aria-pressed="${ma === ngay}"${so ? "" : " disabled"}>${ma === HOM_NAY ? "Hôm nay" : thu(d)}<b>${hai(d.getDate())}/${hai(d.getMonth() + 1)}</b><small>${chu}</small></button>`;
+    }).join("");
+  }
+  function veCa() {
+    const ds = conLai(), nhom = [["Buổi sáng", ds.filter((g) => g < "12:00")], ["Buổi chiều", ds.filter((g) => g >= "12:00")]];
+    $("#tieu-de-ca").textContent = `Giờ trống ${thu(tuMa(ngay)).toLowerCase()}, ${ngayViet(tuMa(ngay))}`;
+    $(".ca").innerHTML = ds.length ? nhom.filter(([, x]) => x.length).map(([t, x]) =>
+      `<h3>${t}</h3><div>${x.map((g) => `<button type="button" data-gio="${g}" aria-pressed="${g === gio}">${g}</button>`).join("")}</div>`).join("")
+      : "<p>Ngày này không còn giờ trống. Bạn chọn ngày khác nhé.</p>";
+  }
+  function veTom(loi = "") {
+    $("#tom").innerHTML = `<h2>Lịch của bạn</h2>${loi ? `<div class="note bad" role="alert" style="margin-bottom:16px">${loi}</div>` : ""}
+      <dl><div><dt>Bác sĩ</dt><dd>BS. ${sach(b.ten)}, ${sach(b.khoa)}</dd></div>
+      <div><dt>Thời gian</dt><dd>${gio ? `${gio} – ${gioXong(b, gio)}, ${thu(tuMa(ngay)).toLowerCase()} ${ngayViet(tuMa(ngay))}` : "Chưa chọn giờ"}</dd></div>
+      ${bn ? `<div><dt>Bệnh nhân</dt><dd>${sach(bn.ten)}${duHoSo ? `<br>${bn.sdt}<br>Sinh ngày ${bn.ngaySinh}` : ""}</dd></div>` : ""}</dl>
+      ${bn && !duHoSo ? `<div class="note warn">Hồ sơ còn thiếu số điện thoại hoặc ngày sinh nên chưa đặt được.</div><button class="btn full" type="button" id="bo-sung"${gio ? "" : " disabled"}>Bổ sung hồ sơ</button>`
+        : bn ? `<button class="btn full" type="button" id="dat"${gio ? "" : " disabled"}>Xác nhận đặt lịch</button>`
+        : `<button class="btn full" type="button" id="dn"${gio ? "" : " disabled"}>Đăng nhập để đặt</button>
+           <button class="btn line full" type="button" id="nhanh"${gio ? "" : " disabled"}>Đặt nhanh không cần tài khoản</button>`}
+      <p class="nho">${gio ? "Bạn tự hủy được trước giờ khám ít nhất 2 tiếng." : "Chọn một giờ trống để tiếp tục."}</p>`;
+  }
+  function ve() { veNgay(); veCa(); veTom(); }
+  ve();
+
+  $("#cho").addEventListener("click", (e) => {
+    const n = e.target.closest("[data-ngay]"), g = e.target.closest("[data-gio]");
+    if (n) { ngay = n.dataset.ngay; gio = ""; ve(); $(`[data-ngay="${ngay}"]`).focus(); }
+    if (g) {
+      gio = g.dataset.gio; veCa(); veTom(); $(`[data-gio="${gio}"]`).focus({ preventScroll: true });
+      if (matchMedia("(max-width: 899px)").matches) $("#tom").scrollIntoView({ block: "start" });
+    }
+    const day = encodeURIComponent(`chon-ca.html?bs=${b.id}&ngay=${ngay}&gio=${gio}`);
+    if (e.target.id === "dn") location.href = "dang-nhap.html?ve=" + day;
+    if (e.target.id === "bo-sung") location.href = "ho-so.html?ve=" + day;
+    if (e.target.id === "nhanh") location.href = `dat-nhanh.html?bs=${b.id}&ngay=${ngay}&gio=${gio}`;
+    if (e.target.id === "dat") datLich();
+  });
+
+  function datLich() {
+    // Mở trang kèm &thu=het-ca để xem lúc ca vừa bị người khác đặt mất
+    if (q.get("thu") === "het-ca" && !daMat.length) {
+      daMat.push(ngay + gio); gio = ""; veCa();
+      return veTom("Ca này vừa có người đặt. Bạn chọn giờ khác nhé.");
+    }
+    if (biLoi("loi-luu")) return veTom("Chưa đặt được do lỗi kết nối. Ca này chưa được giữ, bạn bấm đặt lại nhé.");
+    const ds = layLich();
+    ds.push({ id: Math.max(...ds.map((l) => l.id)) + 1, bs: b.id, ngay, gio, tt: "CONFIRMED" });
+    ghi("lich", ds);
+    $("#cho").innerHTML = `<div class="xong"><div class="dau">${icon("check")}</div><h1 tabindex="-1">Đặt lịch thành công</h1>
+      <p class="lead">Ca này đã giữ cho bạn, không cần chờ phòng khám gọi xác nhận.</p>
+      <dl><div><dt>Bác sĩ</dt><dd>BS. ${sach(b.ten)}, ${sach(b.khoa)}</dd></div><div><dt>Thời gian</dt><dd>${gio} – ${gioXong(b, gio)}, ${thu(tuMa(ngay)).toLowerCase()} ${ngayViet(tuMa(ngay))}</dd></div><div><dt>Địa chỉ</dt><dd>123 Đường Mẫu, TP. Hồ Chí Minh</dd></div></dl>
+      <div class="acts"><a class="btn" href="lich-cua-toi.html">Xem lịch hẹn của tôi</a><a class="btn line" href="landing.html">Về trang chủ</a></div></div>`;
+    scrollTo(0, 0); $("h1").focus({ preventScroll: true });
+  }
+}
+</script>
+</body>
+</html>

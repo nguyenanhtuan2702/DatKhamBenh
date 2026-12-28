@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Đăng ký – Phòng khám Mây Xanh</title>
+</head>
+<body>
+<main class="page"><div class="wrap"><div class="hep">
+  <h1>Đăng ký</h1>
+  <p class="lead">Tạo tài khoản một lần, những lần sau chỉ cần chọn giờ là đặt được.</p>
+  <form novalidate>
+    <div class="field"><label for="ten">Họ và tên</label><input id="ten" autocomplete="name" maxlength="100" aria-describedby="ten-loi"><p class="err" id="ten-loi" hidden></p></div>
+    <div class="hai-o">
+      <div class="field"><label for="sdt">Số điện thoại</label><input id="sdt" type="tel" autocomplete="tel" aria-describedby="sdt-loi"><p class="err" id="sdt-loi" hidden></p></div>
+      <div class="field"><label for="ns">Ngày sinh</label><input id="ns" type="date" autocomplete="bday" aria-describedby="ns-loi"><p class="err" id="ns-loi" hidden></p></div>
+    </div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="150" aria-describedby="email-loi"><p class="err" id="email-loi" hidden></p></div>
+    <div class="field" style="margin-bottom:6px"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="new-password" aria-describedby="mk-gy mk-loi"><p class="goi-y" id="mk-gy">Ít nhất 8 ký tự.</p><p class="err" id="mk-loi" hidden></p></div>
+    <label class="hien-mk"><input type="checkbox" id="hien">Hiện mật khẩu</label>
+    <div class="note bad" role="alert" id="loi-chung" hidden style="margin-top:12px"></div>
+    <button class="btn full" type="submit" style="margin-top:16px">Tạo tài khoản</button>
+  </form>
+  <p style="margin-top:24px">Đã có tài khoản, hoặc muốn dùng Google? <a class="link" id="dn" href="dang-nhap.html">Đăng nhập</a></p>
+</div></div></main>
+<script src="chung.js"></script>
+<script>
+dungTrang("dang-nhap.html", false);
+$("#dn").href = "dang-nhap.html" + location.search;
+$("#ns").max = HOM_NAY;
+$("#hien").addEventListener("change", (e) => ($("#mk").type = e.target.checked ? "text" : "password"));
+
+// Mỗi ô một hàm kiểm tra, trả về câu báo lỗi, rỗng là đúng
+const KT = {
+  ten: (v) => (v ? "" : "Bạn chưa nhập họ tên"),
+  sdt: (v) => (!v ? "Bạn chưa nhập số điện thoại" : sdtDung(v) ? "" : "Số điện thoại gồm 10 số, bắt đầu bằng 0"),
+  ns: loiNgaySinh,
+  email: (v) => (!v ? "Bạn chưa nhập email" : !emailDung(v) ? "Email chưa đúng, ví dụ: ten@gmail.com" : v.toLowerCase() === "thuha@example.com" || v.toLowerCase().endsWith("@clinic.test") ? "Email này đã được dùng" : ""),
+  mk: (v) => (!v ? "Bạn chưa nhập mật khẩu" : v.length < 8 ? "Mật khẩu cần ít nhất 8 ký tự" : ""),
+};
+const lay = (id) => (id === "mk" ? $("#mk").value : $("#" + id).value.trim());
+Object.keys(KT).forEach((id) => $("#" + id).addEventListener("blur", () => lay(id) && loiO($("#" + id), KT[id](lay(id)))));
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const sai = Object.keys(KT).filter((id) => !loiO($("#" + id), KT[id](lay(id))));
+  if (sai.length) return $("#" + sai[0]).focus();
+  const loi = biLoi("loi-luu"); $("#loi-chung").textContent = LOI_LUU; $("#loi-chung").hidden = !loi;
+  if (loi) return;
+  ghi("dang-ky", { ten: lay("ten"), email: lay("email").toLowerCase(), sdt: sdtDep(lay("sdt")), ngaySinh: ngayVN(lay("ns")) });
+  const q = new URLSearchParams(location.search); q.set("moi", "1");
+  location.href = "dang-nhap.html?" + q;
+});
+</script>
+</body>
+</html>

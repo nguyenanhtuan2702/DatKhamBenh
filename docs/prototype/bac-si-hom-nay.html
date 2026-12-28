@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Bệnh nhân trong ngày – Phòng khám Mây Xanh</title>
+<style>
+.chuyen { display: flex; gap: 8px; margin-top: 20px; }
+.chuyen .btn { padding-inline: 14px; }
+.xem { display: flex; border: 1.5px solid var(--field); border-radius: 12px; overflow: hidden; background: #fff; }
+.xem button { min-height: 46px; padding: 8px 20px; border: 0; background: none; font-weight: 600; cursor: pointer; }
+.xem button:hover { background: var(--page); }
+.xem [aria-pressed="true"] { background: var(--soft); color: var(--deep); }
+.xem button:focus-visible { outline-offset: -4px; }
+/* Xem tuần: mỗi ngày một cột */
+.tuan { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.tuan > li + li { border-left: 1px solid var(--line); }
+.tuan button { display: block; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
+.tuan button:hover { background: var(--page); }
+.tuan button:focus-visible, .thang button:focus-visible { outline-offset: -4px; }
+.tuan .ng { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.tuan .ng b { display: block; font-size: 20px; }
+.tuan .nay, .thang .nay { background: var(--soft); }
+.tuan .hen { padding: 10px 14px; line-height: 1.4; font-size: 16px; border-bottom: 1px solid var(--line); }
+.tuan .hen b { font-variant-numeric: tabular-nums; }
+.tuan .hen span { display: block; }
+.tuan .hen .CONFIRMED { color: var(--primary); } .tuan .hen .COMPLETED { color: var(--ok); } .tuan .hen .OFF_SCHEDULE { color: var(--warn); } .tuan .hen .CANCELLED { color: var(--muted); }
+.tuan p { padding: 14px; color: var(--muted); font-size: 16px; }
+/* Xem tháng: mỗi ngày một ô, chỉ ghi số lịch */
+.thang { width: 100%; margin-top: 24px; border-collapse: separate; border-spacing: 0; table-layout: fixed; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.thang th { padding: 12px 6px; font-weight: 600; font-size: 16px; }
+.thang td { padding: 0; border-top: 1px solid var(--line); height: 88px; vertical-align: top; }
+.thang td + td { border-left: 1px solid var(--line); }
+.thang button { display: block; width: 100%; height: 88px; padding: 10px 12px; border: 0; background: none; text-align: left; font-size: 16px; cursor: pointer; }
+.thang button:hover { background: var(--page); }
+.thang button small { font-size: inherit; }
+.thang button b { display: block; font-size: 19px; }
+.thang button.khong { color: var(--muted); }
+@media (max-width: 899px) {
+  .tuan { grid-auto-flow: row; } .tuan > li + li { border-left: 0; border-top: 6px solid var(--page); }
+  .tuan .ng b { display: inline; margin-left: 6px; } .tuan .hen { display: grid; grid-template-columns: 60px 1fr auto; gap: 10px; min-height: 48px; align-items: center; }
+}
+@media (max-width: 599px) {
+  .xem, .chuyen { width: 100%; } .xem button, .chuyen .btn:nth-child(2) { flex: 1; } .chuyen { gap: 6px; } .chuyen .btn { flex: 1 1 auto !important; padding-inline: 4px; font-size: 15px; white-space: nowrap; }
+  .thang th { font-size: 15px; } .thang td, .thang button { height: 66px; } .thang button { padding: 6px 4px; text-align: center; font-size: 15px; } .thang button.khong span, .thang button small { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="dau"><div><h1 id="ngay"></h1><p class="muted" id="tong" aria-live="polite"></p></div>
+    <div class="xem" role="group" aria-label="Kiểu xem"><button type="button" data-kieu="ngay">Ngày</button><button type="button" data-kieu="tuan">Tuần</button><button type="button" data-kieu="thang">Tháng</button></div></div>
+  <div class="chuyen"><button class="btn line small" type="button" data-di="-1"></button><button class="btn line small" type="button" data-di="0">Hôm nay</button><button class="btn line small" type="button" data-di="1"></button></div>
+  <div id="luoi"></div>
+  <div class="hai"><div id="ds"></div><section class="ct" id="ct" aria-label="Thông tin bệnh nhân"></section></div>
+</main>
+<dialog id="xong" aria-labelledby="x-t"><h2 id="x-t">Đánh dấu đã khám xong?</h2><p id="x-nd"></p>
+  <div class="acts"><button class="btn line" type="button" data-dong>Chưa</button><button class="btn" type="button" id="x-ok">Đã khám xong</button></div></dialog>
+<dialog id="khac" aria-labelledby="k-t"><h2 id="k-t">Đánh dấu khác hẹn</h2><p id="k-nd" class="muted"></p>
+  <form novalidate style="margin-top:18px"><div class="field" style="margin:0"><label for="ld">Lý do</label><textarea id="ld" maxlength="300" aria-describedby="ld-loi"></textarea><p class="err" id="ld-loi" hidden></p></div>
+  <div class="acts"><button class="btn line" type="button" data-dong>Quay lại</button><button class="btn" type="submit">Lưu khác hẹn</button></div></form></dialog>
+<script src="chung.js"></script>
+<script>
+dungTrangNhanVien("bac-si", "bac-si-hom-nay.html");
+const BS = BAC_SI[0];
+let ngay = new Date(BAY_GIO), chon = null, kieu = "ngay";
+const cuaToi = () => tatCaLich().filter((l) => l.bs === BS.id).sort(theoGio);
+const demTT = (ds) => [["CONFIRMED", "chờ khám"], ["COMPLETED", "đã khám xong"], ["OFF_SCHEDULE", "khác hẹn"], ["CANCELLED", "đã hủy"]].map(([t, c]) => [ds.filter((l) => l.tt === t).length, c]).filter(([n]) => n).map(([n, c]) => `${n} ${c}`).join(", ");
+const luu = (id, moi) => { luuLich(id, moi); ve(); };
+
+function ve() {
+  if (biLoi("loi-tai")) { $(".hai").hidden = true; return baoLoiTai($("#luoi"), ve); }
+  $$("[data-kieu]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.kieu === kieu));
+  const [truoc, sau] = { ngay: ["Hôm trước", "Hôm sau"], tuan: ["Tuần trước", "Tuần sau"], thang: ["Tháng trước", "Tháng sau"] }[kieu];
+  $('[data-di="-1"]').textContent = truoc; $('[data-di="1"]').textContent = sau;
+  $(".hai").hidden = kieu !== "ngay"; $("#luoi").innerHTML = "";
+  ({ ngay: veNgay, tuan: veTuan, thang: veThang })[kieu]();
+}
+function veNgay() {
+  const ds = cuaToi().filter((l) => l.ngay === maNgay(ngay));
+  $("#ngay").textContent = `${maNgay(ngay) === HOM_NAY ? "Hôm nay" : thu(ngay)}, ${ngayViet(ngay)}`;
+  $("#tong").textContent = ds.length ? `${ds.length} lịch: ${demTT(ds)}` : "Chưa có lịch nào";
+  if (!ds.some((l) => l.id === chon)) chon = (ds.find((l) => l.tt === "CONFIRMED") ?? ds[0])?.id ?? null;
+  $("#ds").innerHTML = ds.length ? `<ul class="ds">${ds.map((l) => `<li><button type="button" class="${l.tt}-hang" data-id="${l.id}" aria-pressed="${l.id === chon}"><time>${l.gio}</time><b>${sach(l.ten)}</b><span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span></button></li>`).join("")}</ul>`
+    : `<div class="ds trong"><p>Ngày này chưa có bệnh nhân nào đặt lịch.</p></div>`;
+  veChiTiet(ds.find((l) => l.id === chon));
+}
+function veTuan() {
+  const t2 = congNgay(ngay, -((ngay.getDay() + 6) % 7)), het = cuaToi();
+  // Chủ nhật phòng khám nghỉ, chỉ hiện khi có lịch
+  const cot = Array.from({ length: 7 }, (_, i) => congNgay(t2, i)).map((d) => ({ d, ds: het.filter((l) => l.ngay === maNgay(d)) })).filter((c) => c.d.getDay() || c.ds.length);
+  $("#ngay").textContent = `${ngayViet(t2).slice(0, 5)} – ${ngayViet(cot.at(-1).d)}`;
+  const tong = cot.flatMap((c) => c.ds); $("#tong").textContent = tong.length ? `${tong.length} lịch: ${demTT(tong)}` : "Chưa có lịch nào";
+  $("#luoi").innerHTML = `<ol class="tuan">${cot.map(({ d, ds }) => `<li><button type="button" class="ng${maNgay(d) === HOM_NAY ? " nay" : ""}" data-ngay="${maNgay(d)}">${maNgay(d) === HOM_NAY ? "Hôm nay" : thu(d)}<b>${ngayViet(d).slice(0, 5)}</b></button>
+    ${ds.length ? ds.map((l) => `<button type="button" class="hen" data-ngay="${l.ngay}" data-mo="${l.id}"><b>${l.gio}</b><span>${sach(l.ten)}</span><span class="${l.tt}">${TRANG_THAI[l.tt]}</span></button>`).join("") : `<p>${caLam(BS, maNgay(d)).length ? "Chưa có lịch" : "Nghỉ"}</p>`}</li>`).join("")}</ol>`;
+}
+function veThang() {
+  const dau = new Date(ngay.getFullYear(), ngay.getMonth(), 1), cuoi = new Date(ngay.getFullYear(), ngay.getMonth() + 1, 0), het = cuaToi().filter((l) => l.tt !== "CANCELLED");
+  $("#ngay").textContent = `Tháng ${dau.getMonth() + 1}/${dau.getFullYear()}`;
+  const o = Array((dau.getDay() + 6) % 7).fill(null), dem = {};
+  for (const l of het) dem[l.ngay] = (dem[l.ngay] ?? 0) + 1;
+  let tong = 0;
+  for (let i = 1; i <= cuoi.getDate(); i++) { const d = new Date(dau.getFullYear(), dau.getMonth(), i); o.push(d); tong += dem[maNgay(d)] ?? 0; }
+  while (o.length % 7) o.push(null);
+  $("#tong").textContent = `${tong} lịch, không tính lịch đã hủy`;
+  $("#luoi").innerHTML = `<table class="thang"><thead><tr>${["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${Array.from({ length: o.length / 7 }, (_, h) => `<tr>${o.slice(h * 7, h * 7 + 7).map((d) => {
+    if (!d) return "<td></td>"; const ma = maNgay(d), n = dem[ma] ?? 0;
+    return `<td><button type="button" data-ngay="${ma}" class="${ma === HOM_NAY ? "nay" : ""}${n ? "" : " khong"}" aria-label="${thu(d)} ${ngayViet(d)}, ${n} lịch"><b>${d.getDate()}</b><span>${n ? n + "<small> lịch</small>" : caLam(BS, ma).length ? "Trống" : "Nghỉ"}</span></button></td>`; }).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function veChiTiet(l) {
+  $("#ct").hidden = !l;
+  if (!l) return;
+  const homNay = l.ngay === HOM_NAY;
+  // Đúng ngày hẹn: chỉ được bấm Đã khám xong. Khác ngày: phải ghi Khác hẹn trước rồi mới khám xong (UC16, UC17)
+  const nut = l.tt === "CONFIRMED" && homNay ? `<button class="btn full" type="button" data-xong>${icon("check")}Đã khám xong</button><p class="muted" style="margin-top:14px;font-size:16px">Đến giờ nào trong hôm nay cũng tính là đúng hẹn.</p>`
+    : l.tt === "CONFIRMED" ? `<button class="btn full" type="button" data-khac>Khác hẹn</button><p class="muted" style="margin-top:14px;font-size:16px">${l.ngay < HOM_NAY ? "Đã qua ngày hẹn. Ghi lý do khác hẹn trước, nếu bệnh nhân có tới khám thì mới bấm khám xong." : "Chưa tới ngày hẹn. Bệnh nhân tới sớm thì ghi khác hẹn trước khi khám."}</p>`
+    : l.tt === "OFF_SCHEDULE" ? `<button class="btn full" type="button" data-xong>${icon("check")}Đã khám xong</button><p class="muted" style="margin-top:14px;font-size:16px">Chỉ bấm khi bệnh nhân có tới khám. Không tới thì để nguyên.</p>` : "";
+  $("#ct").innerHTML = `<h2>${sach(l.ten)}</h2><span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span>
+    <dl><div><dt>Giờ hẹn</dt><dd>${l.gio} – ${gioXong(BS, l.gio)}, ${ngayViet(tuMa(l.ngay))}</dd></div><div><dt>Số điện thoại</dt><dd>${l.sdt ? `<a class="link" href="tel:${l.sdt.replaceAll(" ", "")}">${l.sdt}</a>` : "Chưa có"}</dd></div><div><dt>Ngày sinh</dt><dd>${l.ngaySinh ?? (l.nhanh ? "Đặt nhanh nên chưa có" : "Chưa có")}</dd></div>
+    ${l.lyDo ? `<div><dt>Lý do khác hẹn</dt><dd>${sach(l.lyDo)}</dd></div>` : ""}</dl>${l.lyDo && l.tt === "COMPLETED" ? '<div class="note warn">Cần thu thêm phí khám lại tại quầy.</div>' : ""}${nut}`;
+}
+ve();
+
+document.addEventListener("click", (e) => {
+  const di = e.target.closest("[data-di]"), hang = e.target.closest("[data-id]"), k = e.target.closest("[data-kieu]"), n = e.target.closest("[data-ngay]");
+  if (k) { kieu = k.dataset.kieu; ve(); }
+  if (n) { ngay = tuMa(n.dataset.ngay); chon = n.dataset.mo ?? null; kieu = "ngay"; ve(); $('[data-kieu="ngay"]').focus(); scrollTo(0, 0); }
+  if (di) {
+    const b = Number(di.dataset.di);
+    ngay = !b ? new Date(BAY_GIO) : kieu === "thang" ? new Date(ngay.getFullYear(), ngay.getMonth() + b, 1) : congNgay(ngay, b * (kieu === "tuan" ? 7 : 1));
+    chon = null; ve();
+  }
+  if (hang) {
+    chon = hang.dataset.id; ve(); $(`[data-id="${chon}"]`).focus({ preventScroll: true });
+    if (matchMedia("(max-width: 899px)").matches) $("#ct").scrollIntoView({ block: "start" });
+  }
+  const l = tatCaLich().find((x) => x.id === chon);
+  if (e.target.closest("[data-xong]")) { $("#x-nd").textContent = `${l.ten}, hẹn ${l.gio} ngày ${ngayViet(tuMa(l.ngay))}. Đánh dấu rồi thì không đổi lại được.`; $("#xong").showModal(); }
+  if (e.target.closest("[data-khac]")) { $("#khac form").reset(); loiO($("#ld"), ""); $("#k-nd").textContent = `${l.ten}, hẹn ${l.gio} ngày ${ngayViet(tuMa(l.ngay))}`; $("#khac").showModal(); }
+});
+$("#x-ok").addEventListener("click", () => {
+  $("#xong").close(); const l = tatCaLich().find((x) => x.id === chon);
+  luu(chon, { tt: "COMPLETED", ...(l.ngay > HOM_NAY && { moLai: true }) }); thongBao("Đã đánh dấu khám xong");
+});
+$("#khac form").addEventListener("submit", (e) => {
+  e.preventDefault(); const o = $("#ld");
+  if (!loiO(o, o.value.trim() ? "" : "Bạn chưa ghi lý do")) return o.focus();
+  $("#khac").close(); luu(chon, { tt: "OFF_SCHEDULE", lyDo: o.value.trim().replace(/\.+$/, "") }); thongBao("Đã lưu khác hẹn");
+});
+</script>
+</body>
+</html>

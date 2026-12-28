@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Chuyên khoa – Phòng khám Mây Xanh</title>
+<style>.nv .ds li > button { grid-template-columns: 1fr auto; } @media (max-width: 599px) { .nv .ds li > button { grid-template-columns: 1fr; } .nv .ds .nhan { grid-column: 1; } }</style>
+</head>
+<body>
+<main>
+  <div class="dau"><div><h1>Chuyên khoa</h1><p class="muted" id="tong"></p></div><button class="btn" type="button" id="them">Thêm chuyên khoa</button></div>
+  <div class="hai"><ul class="ds" id="ds"></ul><section class="ct" id="ct" aria-label="Thông tin chuyên khoa"></section></div>
+</main>
+<dialog id="xoa" aria-labelledby="x-t"><h2 id="x-t"></h2><p id="x-nd"></p>
+  <div class="acts"><button class="btn line" type="button" data-dong>Quay lại</button><button class="btn red" type="button" id="x-ok"></button></div></dialog>
+<script src="chung.js"></script>
+<script>
+dungTrangNhanVien("admin", "admin-chuyen-khoa.html");
+let ds = KHOA, chon = ds[0]?.ten; // tên khoa không trùng nên dùng làm mã luôn; null là đang thêm mới
+const soBS = (ten) => BAC_SI.filter((b) => b.khoa === ten).length;
+const luu = (moi) => { ds = moi; ghi("khoa", ds); };
+function ve() {
+  const an = ds.filter((k) => k.an).length, k = ds.find((x) => x.ten === chon);
+  $("#tong").textContent = `${ds.length} chuyên khoa${an ? `, ${an} đang ẩn` : ""}`;
+  $("#ds").innerHTML = ds.map((x, i) => `<li><button type="button" class="${x.an ? "CANCELLED-hang" : ""}" data-i="${i}" aria-pressed="${x.ten === chon}"><b>${sach(x.ten)}<span class="phu">${soBS(x.ten)} bác sĩ</span></b><span class="nhan">${x.an ? '<span class="tag CANCELLED">Đang ẩn</span>' : ""}</span></button></li>`).join("");
+  $("#ct").innerHTML = `<h2>${k ? "Sửa chuyên khoa" : "Thêm chuyên khoa"}</h2><form novalidate>
+    <div class="field"><label for="ten">Tên chuyên khoa</label><input id="ten" maxlength="100" value="${sach(k?.ten ?? "")}" aria-describedby="ten-loi"><p class="err" id="ten-loi" hidden></p></div>
+    <div class="field"><label for="mt">Mô tả</label><textarea id="mt" aria-describedby="mt-gy">${sach(k?.moTa ?? "")}</textarea><p class="goi-y" id="mt-gy" style="margin:0">Ghi các triệu chứng hay gặp để bệnh nhân dễ chọn.</p></div>
+    <button class="btn full" type="submit">${k ? "Lưu thay đổi" : "Thêm chuyên khoa"}</button>
+    ${!k ? '<button class="btn line full" type="button" id="thoi">Hủy</button>' : k.an ? '<button class="btn line full" type="button" id="hien">Hiện lại</button>' : '<button class="btn line full" type="button" id="mo-xoa">Xóa hoặc ẩn</button>'}</form>`;
+  $("#ct form").addEventListener("submit", (e) => {
+    e.preventDefault(); const ten = $("#ten").value.trim(), moTa = $("#mt").value.trim();
+    const trung = ds.some((x) => x !== k && x.ten.toLowerCase() === ten.toLowerCase());
+    if (!loiO($("#ten"), !ten ? "Bạn chưa nhập tên" : trung ? "Tên này đã có rồi" : "")) return $("#ten").focus();
+    if (k) { if (k.ten !== ten) { BAC_SI.forEach((b) => { if (b.khoa === k.ten) b.khoa = ten; }); ghi("bac-si", BAC_SI); } luu(ds.map((x) => (x === k ? { ...x, ten, moTa } : x))); }
+    else luu([...ds, { ten, moTa, icon: "steth" }]);
+    chon = ten; ve(); thongBao(k ? "Đã lưu" : "Đã thêm chuyên khoa");
+  });
+}
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-i]"), keo = () => { if (matchMedia("(max-width: 899px)").matches) $("#ct").scrollIntoView({ block: "start" }); };
+  if (h) { chon = ds[h.dataset.i].ten; ve(); $(`[data-i="${h.dataset.i}"]`).focus({ preventScroll: true }); keo(); }
+  if (e.target.id === "them") { chon = null; ve(); $("#ten").focus(); keo(); }
+  if (e.target.id === "thoi") { chon = ds[0]?.ten; ve(); }
+  if (e.target.id === "hien") { luu(ds.map((x) => (x.ten === chon ? { ...x, an: false } : x))); ve(); thongBao("Đã hiện lại"); }
+  if (e.target.id === "mo-xoa") {
+    const n = soBS(chon); // UC22: đang có bác sĩ thì chỉ ẩn, chưa có thì xóa hẳn
+    $("#x-t").textContent = n ? "Ẩn chuyên khoa này?" : "Xóa hẳn chuyên khoa này?"; $("#x-ok").textContent = n ? "Ẩn chuyên khoa" : "Xóa hẳn";
+    $("#x-nd").textContent = n ? `Khoa ${chon} đang có ${n} bác sĩ nên chỉ ẩn được. Bạn hiện lại lúc nào cũng được.` : `Khoa ${chon} chưa có bác sĩ nào. Xóa rồi thì không lấy lại được.`;
+    $("#xoa").showModal();
+  }
+});
+$("#x-ok").addEventListener("click", () => {
+  $("#xoa").close(); const n = soBS(chon);
+  if (n) luu(ds.map((x) => (x.ten === chon ? { ...x, an: true } : x))); else { luu(ds.filter((x) => x.ten !== chon)); chon = ds[0]?.ten; }
+  ve(); thongBao(n ? "Đã ẩn chuyên khoa" : "Đã xóa chuyên khoa");
+});
+ve();
+</script>
+</body>
+</html>

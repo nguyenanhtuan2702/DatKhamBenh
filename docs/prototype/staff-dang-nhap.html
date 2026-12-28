@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex">
+<title>Đăng nhập nhân viên – Phòng khám Mây Xanh</title>
+<style>
+body { background: linear-gradient(#0a4a51, #0b6b74); background-attachment: fixed; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+/* Hình nền trong suốt nằm sau form, mây trôi rất chậm */
+.nen { position: fixed; inset: 0; width: 100%; height: 100%; }
+.nen .den { fill: var(--warm); fill-opacity: 1; }
+.troi { animation: troi 40s ease-in-out infinite alternate; }
+.troi.cham { animation-duration: 60s; animation-direction: alternate-reverse; }
+@keyframes troi { from { transform: translateX(-36px); } to { transform: translateX(36px); } }
+@media (prefers-reduced-motion: reduce) { .troi { animation: none; } }
+main { position: relative; box-shadow: 0 24px 60px rgb(4 34 38 / .35); width: min(460px, 100%); padding: 40px; border-radius: var(--radius); background: #fff; }
+h1 { font-size: 29px; margin-top: 28px; }
+form { margin-top: 24px; }
+.help { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 16px; }
+@media (max-width: 599px) { main { padding: 28px 22px; } }
+</style>
+</head>
+<body>
+<!-- Hình nền: phòng khám trong mây, chỉ để trang trí nên trình đọc màn hình bỏ qua -->
+<svg class="nen" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><radialGradient id="quang"><stop stop-color="#bfe3e6" stop-opacity=".38"/><stop offset="1" stop-color="#bfe3e6" stop-opacity="0"/></radialGradient>
+    <filter id="mo1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+  <circle cx="720" cy="330" r="620" fill="url(#quang)"/>
+  <g filter="url(#mo1)" fill="#fff" opacity=".13"><g transform="translate(60 90) scale(1.5)"><path class="troi" d="M52 96a38 38 0 0 1-4-76A56 56 0 0 1 154 8a46 46 0 0 1 66 40 26 26 0 0 1-4 48z"/></g><g transform="translate(1080 60) scale(1.7)"><path class="troi cham" d="M52 96a38 38 0 0 1-4-76A56 56 0 0 1 154 8a46 46 0 0 1 66 40 26 26 0 0 1-4 48z"/></g><g transform="translate(330 250) scale(0.8)"><path class="troi cham" d="M52 96a38 38 0 0 1-4-76A56 56 0 0 1 154 8a46 46 0 0 1 66 40 26 26 0 0 1-4 48z"/></g><g transform="translate(930 240) scale(0.7)"><path class="troi" d="M52 96a38 38 0 0 1-4-76A56 56 0 0 1 154 8a46 46 0 0 1 66 40 26 26 0 0 1-4 48z"/></g></g>
+  <path d="M0 640c180-120 360-110 560-30s520 50 880-100v390H0z" fill="#8cc8c6" opacity=".16" filter="url(#mo1)"/>
+  <g fill="#fff">
+    <path opacity=".12" d="M120 700V410a14 14 0 0 1 14-14h276v304zM1030 700V396h276a14 14 0 0 1 14 14v290z"/>
+    <path opacity=".17" d="M410 700V176a18 18 0 0 1 18-18h584a18 18 0 0 1 18 18v524z"/>
+    <path opacity=".2" d="M104 384h306v14H104zM1030 384h306v14h-306zM396 146h648v14H396z"/>
+    <g opacity=".17"><rect x="140" y="440" width="46" height="60" rx="6"/><rect x="208" y="440" width="46" height="60" rx="6"/><rect x="276" y="440" width="46" height="60" rx="6" class="den"/><rect x="344" y="440" width="46" height="60" rx="6"/><rect x="140" y="560" width="46" height="60" rx="6" class="den"/><rect x="208" y="560" width="46" height="60" rx="6"/><rect x="276" y="560" width="46" height="60" rx="6"/><rect x="344" y="560" width="46" height="60" rx="6" class="den"/><rect x="1050" y="440" width="46" height="60" rx="6"/><rect x="1118" y="440" width="46" height="60" rx="6" class="den"/><rect x="1186" y="440" width="46" height="60" rx="6"/><rect x="1254" y="440" width="46" height="60" rx="6" class="den"/><rect x="1050" y="560" width="46" height="60" rx="6"/><rect x="1118" y="560" width="46" height="60" rx="6"/><rect x="1186" y="560" width="46" height="60" rx="6" class="den"/><rect x="1254" y="560" width="46" height="60" rx="6"/><rect x="424" y="210" width="50" height="64" rx="6"/><rect x="508" y="210" width="50" height="64" rx="6"/><rect x="882" y="210" width="50" height="64" rx="6"/><rect x="966" y="210" width="50" height="64" rx="6"/><rect x="424" y="330" width="50" height="64" rx="6" class="den"/><rect x="508" y="330" width="50" height="64" rx="6"/><rect x="882" y="330" width="50" height="64" rx="6"/><rect x="966" y="330" width="50" height="64" rx="6" class="den"/><rect x="424" y="450" width="50" height="64" rx="6"/><rect x="508" y="450" width="50" height="64" rx="6"/><rect x="882" y="450" width="50" height="64" rx="6"/><rect x="966" y="450" width="50" height="64" rx="6"/></g>
+    <path opacity=".2" d="M714 94h12v52h-12z"/><circle cx="720" cy="54" r="41" opacity=".2"/><path opacity=".75" d="M709 29h22v14h14v22h-14v14h-22V65h-14V43h14z"/>
+  </g>
+  <g fill="#8cc8c6" opacity=".3"><g transform="translate(70 706) scale(1.15)"><path d="M-5 0v-70h10V0z"/><path d="M0-190c44 0 62 40 54 76-6 32-28 48-54 48s-48-16-54-48c-8-36 10-76 54-76z"/></g><g transform="translate(392 706) scale(0.8)"><path d="M-5 0v-70h10V0z"/><path d="M0-190c44 0 62 40 54 76-6 32-28 48-54 48s-48-16-54-48c-8-36 10-76 54-76z"/></g><g transform="translate(1052 706) scale(0.85)"><path d="M-5 0v-70h10V0z"/><path d="M0-190c44 0 62 40 54 76-6 32-28 48-54 48s-48-16-54-48c-8-36 10-76 54-76z"/></g><g transform="translate(1376 706) scale(1.2)"><path d="M-5 0v-70h10V0z"/><path d="M0-190c44 0 62 40 54 76-6 32-28 48-54 48s-48-16-54-48c-8-36 10-76 54-76z"/></g></g>
+  <path d="M0 700c240-26 480-18 720-14s480 6 720-16v230H0z" fill="#5aa8a8" opacity=".32"/>
+  <path d="M640 694h160l150 206H490z" fill="#fff" opacity=".1"/>
+  <path d="M0 800c260-50 520-20 760 0s460 10 680-40v140H0z" fill="#0a4a51" opacity=".45"/>
+</svg>
+<main>
+  <div class="logo"><svg aria-hidden="true"><use href="#logo"/></svg>Phòng khám<br>Mây Xanh</div>
+  <h1>Đăng nhập nhân viên</h1>
+  <p class="muted">Dành cho bác sĩ và lễ tân.</p>
+  <form novalidate>
+    <div class="note bad" role="alert" id="loi-chung" hidden style="margin-bottom:18px"></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" aria-describedby="email-loi"><p class="err" id="email-loi" hidden></p></div>
+    <div class="field"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" aria-describedby="mk-loi"><p class="err" id="mk-loi" hidden></p></div>
+    <button class="btn full" type="submit">Đăng nhập</button>
+  </form>
+  <p class="help muted">Chưa có tài khoản? Lễ tân sẽ tạo tài khoản và đưa mật khẩu ban đầu cho bạn.</p>
+</main>
+<script src="chung.js"></script>
+<script>
+// Gõ sai email thì báo ngay khi rời ô, không đợi bấm nút
+$("#email").addEventListener("blur", (e) => { const v = e.target.value.trim(); if (v) loiO(e.target, emailDung(v) ? "" : "Email chưa đúng, thiếu @ hoặc tên miền"); });
+const baoLoi = (chu) => { $("#loi-chung").textContent = chu; $("#loi-chung").hidden = !chu; };
+if (XEM_LOI === "het-phien") baoLoi("Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.");
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = $("#email"), mk = $("#mk"), gt = email.value.trim().toLowerCase();
+  const a = loiO(email, !gt ? "Bạn chưa nhập email" : emailDung(gt) ? "" : "Email chưa đúng, ví dụ: bs.minh@clinic.test");
+  const b = loiO(mk, mk.value ? "" : "Bạn chưa nhập mật khẩu");
+  if (!a || !b) return (a ? mk : email).focus();
+  const sai = !gt.endsWith("@clinic.test"); // bản mẫu: email nhân viên có đuôi này
+  const ngung = BAC_SI.some((x) => x.email === gt && x.an); // bác sĩ đã bị ẩn ở trang quản lý
+  baoLoi(sai ? "Email hoặc mật khẩu không đúng." : ngung ? "Tài khoản này đã ngừng hoạt động. Bạn liên hệ quản lý phòng khám." : "");
+  if (sai || ngung) return;
+  if (gt.startsWith("admin")) return (location.href = "admin-lich-hen.html");
+  location.href = "bac-si-hom-nay.html";
+});
+</script>
+</body>
+</html>

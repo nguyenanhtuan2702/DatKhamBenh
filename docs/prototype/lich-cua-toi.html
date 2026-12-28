@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Lịch hẹn của tôi – Phòng khám Mây Xanh</title>
+<style>
+.dau { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+h2 { margin: 44px 0 16px; }
+.toi li { display: grid; grid-template-columns: 170px 1fr auto; gap: 28px; align-items: center; padding: 26px 28px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.toi li + li { margin-top: 16px; }
+.khi b { display: block; font-size: 32px; line-height: 1.15; color: var(--primary); font-variant-numeric: tabular-nums; }
+.tt .tag { margin-top: 8px; }
+.lam { width: 240px; text-align: right; }
+.lam p { font-size: 16px; color: var(--muted); text-align: left; }
+.qua { border-top: 1px solid var(--line); }
+.qua li { display: grid; grid-template-columns: 170px 1fr 160px 170px; gap: 24px; align-items: center; min-height: 84px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.qua .khi b { font-size: 18px; color: var(--ink); }
+.qua .lam { width: auto; }
+.xem-ct { min-height: 44px; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+#ct dl { margin-top: 14px; padding: 4px 18px; }
+.trong { padding: 44px 28px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.trong .btn { margin-top: 18px; }
+.sao { display: flex; gap: 6px; margin-block: 6px 4px; }
+.sao label { cursor: pointer; padding: 6px; color: var(--field); }
+.sao svg { width: 38px; height: 38px; display: block; }
+.sao input { position: absolute; opacity: 0; }
+.sao label.co { color: #b97a00; } .sao label.co svg { fill: #f0b429; }
+.sao label:has(:focus-visible) { outline: 3px solid var(--primary); border-radius: 8px; }
+@media (max-width: 899px) {
+  .toi li { grid-template-columns: 130px 1fr 190px; gap: 18px; padding: 22px; } .toi .lam { width: auto; }
+  .qua li { grid-template-columns: 120px 1fr auto 130px; gap: 14px; }
+}
+@media (max-width: 599px) {
+  .toi li { grid-template-columns: 1fr; gap: 14px; padding: 22px; } .toi .lam { width: auto; } .toi .btn { width: 100%; }
+  .khi b { font-size: 27px; }
+  .qua li { grid-template-columns: 1fr auto; gap: 6px 14px; padding-block: 18px; } .qua .khi { grid-column: 1; } .qua .tt { grid-column: 1; } .qua .nhan { grid-column: 2; grid-row: 1; } .qua .lam { grid-column: 1 / -1; text-align: left; }
+}
+</style>
+</head>
+<body>
+<main class="page"><div class="wrap" id="cho"></div></main>
+<dialog id="huy" aria-labelledby="huy-t"><h2 id="huy-t">Hủy lịch này?</h2><p id="huy-nd"></p>
+  <div class="acts"><button class="btn line" type="button" data-dong>Giữ lịch</button><button class="btn red" type="button" id="huy-ok">Hủy lịch</button></div></dialog>
+<dialog id="ct" aria-labelledby="ct-t"><h2 id="ct-t">Chi tiết lịch hẹn</h2><div id="ct-nd"></div>
+  <div class="acts" style="grid-template-columns:1fr"><button class="btn line" type="button" data-dong>Đóng</button></div></dialog>
+<dialog id="dg" aria-labelledby="dg-t"><h2 id="dg-t">Đánh giá bác sĩ</h2><p id="dg-nd" class="muted"></p>
+  <form novalidate style="margin-top:18px">
+    <fieldset><legend style="font-weight:600;padding:0">Bạn chấm mấy sao?</legend><div class="sao"></div><p class="err" id="sao-loi" hidden>Bạn chưa chọn số sao</p></fieldset>
+    <div class="field" style="margin:16px 0 0"><label for="bl">Bình luận (không bắt buộc)</label><textarea id="bl" maxlength="500"></textarea></div>
+    <p class="muted" style="margin-top:12px;font-size:16px">Gửi rồi thì không sửa hay xóa được.</p>
+    <div class="acts"><button class="btn line" type="button" data-dong>Để sau</button><button class="btn" type="submit">Gửi đánh giá</button></div>
+  </form></dialog>
+<script src="chung.js"></script>
+<script>
+dungTrang("lich-cua-toi.html");
+const bn = benhNhan(), bsCua = (l) => BAC_SI.find((x) => x.id === l.bs) ?? { ten: "đã nghỉ", khoa: "" };
+let dangChon = null, sao = 0;
+
+function khi(l) { const d = tuMa(l.ngay); return `<div class="khi"><b>${l.gio}</b>${l.ngay === HOM_NAY ? "Hôm nay" : thu(d)}, ${ngayViet(d)}</div>`; }
+
+const nutCT = (l) => `<button class="xem-ct" type="button" data-ct="${l.id}">Xem chi tiết</button>`;
+// UC10: bấm vào một lịch để xem đủ thông tin
+function moChiTiet(l) {
+  const b = bsCua(l), dong = (t, d) => `<div><dt>${t}</dt><dd>${d}</dd></div>`;
+  $("#ct-nd").innerHTML = `<span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span><dl class="phieu">${dong("Bác sĩ", `BS. ${sach(b.ten)}${b.khoa ? ", " + sach(b.khoa) : ""}`)}${dong("Thời gian", `${l.gio}${b.id ? " – " + gioXong(b, l.gio) : ""}, ${thu(tuMa(l.ngay)).toLowerCase()} ${ngayViet(tuMa(l.ngay))}`)}${dong("Người khám", `${sach(bn.ten)}${bn.sdt ? "<br>" + bn.sdt : ""}`)}${dong("Địa chỉ", "123 Đường Mẫu, TP. Hồ Chí Minh")}
+    ${l.lyDo ? dong("Lý do khác hẹn", sach(l.lyDo) + (l.tt === "COMPLETED" ? "<br>Có phí khám lại, đóng tại quầy" : "")) : ""}${l.huyBoi ? dong("Đã hủy", sach(l.huyBoi)) : ""}${l.sao ? dong("Bạn đánh giá", `${l.sao}/5${l.binhLuan ? "<br>" + sach(l.binhLuan) : ""}`) : ""}</dl>`;
+  $("#ct").showModal();
+}
+function ve() {
+  if (!bn) return ($("#cho").innerHTML = `<h1>Lịch hẹn của tôi</h1><div class="trong" style="margin-top:28px"><p>Bạn cần đăng nhập để xem lịch hẹn của mình.</p><a class="btn" href="dang-nhap.html?ve=lich-cua-toi.html">Đăng nhập</a><p style="margin-top:18px">Đặt nhanh không có tài khoản? <a class="link" href="tra-cuu.html">Tra cứu bằng mã đặt lịch</a></p></div>`);
+  const ds = layLich();
+  const toi = ds.filter((l) => l.tt === "CONFIRMED" && conTieng(l) > 0).sort((a, b) => (a.ngay + a.gio).localeCompare(b.ngay + b.gio));
+  const qua = ds.filter((l) => !toi.includes(l)).sort((a, b) => (b.ngay + b.gio).localeCompare(a.ngay + a.gio));
+  $("#cho").innerHTML = `
+    <div class="dau"><h1>Lịch hẹn của tôi</h1><a class="btn" href="bac-si.html">${icon("cal")}Đặt lịch mới</a></div>
+    <h2>Sắp tới</h2>
+    ${toi.length ? `<ul class="toi">${toi.map((l) => `<li>${khi(l)}<div class="tt"><h3>BS. ${sach(bsCua(l).ten)}</h3><p>${sach(bsCua(l).khoa)}</p><span class="tag CONFIRMED">${TRANG_THAI.CONFIRMED}</span><br>${nutCT(l)}</div>
+      <div class="lam">${conTieng(l) >= 2 ? `<button class="btn line" type="button" data-huy="${l.id}">Hủy lịch</button>` : `<p>Còn dưới 2 tiếng nên không tự hủy được. Cần gấp thì gọi <a class="link" href="tel:02855501234">028 5550 1234</a>.</p>`}</div></li>`).join("")}</ul>`
+      : `<div class="trong"><p>Bạn chưa có lịch nào sắp tới.</p><a class="btn" href="bac-si.html">Tìm bác sĩ</a></div>`}
+    ${qua.length ? `<h2>Đã qua và đã hủy</h2><ul class="qua">${qua.map((l) => `<li>${khi(l)}<div class="tt"><b>BS. ${sach(bsCua(l).ten)}</b><p class="muted">${sach(bsCua(l).khoa)}</p>${l.lyDo ? `<p>Lý do khác hẹn: ${sach(l.lyDo)}.${l.tt === "COMPLETED" ? " Có phí khám lại, đóng tại quầy." : ""}</p>` : ""}${nutCT(l)}</div>
+      <div class="nhan"><span class="tag ${l.tt}">${TRANG_THAI[l.tt]}</span></div>
+      <div class="lam">${l.tt !== "COMPLETED" ? "" : l.sao ? `<span class="muted">Bạn chấm ${l.sao}/5</span>` : `<button class="btn line small" type="button" data-dg="${l.id}">Đánh giá</button>`}</div></li>`).join("")}</ul>` : ""}`;
+}
+ve();
+
+function veSao() { $$(".sao label").forEach((x, i) => x.classList.toggle("co", i < sao)); }
+$(".sao").innerHTML = [1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="sao" value="${n}" aria-label="${n} sao">${icon("star")}</label>`).join("");
+$(".sao").addEventListener("change", (e) => { sao = Number(e.target.value); $("#sao-loi").hidden = true; veSao(); });
+
+const capNhat = (id, moi) => { ghi("lich", layLich().map((l) => (l.id === id ? { ...l, ...moi } : l))); ve(); };
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-huy]"), d = e.target.closest("[data-dg]"), c = e.target.closest("[data-ct]");
+  if (c) return moChiTiet(layLich().find((l) => l.id === Number(c.dataset.ct)));
+  if (!h && !d) return;
+  dangChon = layLich().find((l) => l.id === Number((h ?? d).dataset[h ? "huy" : "dg"]));
+  const tt = `BS. ${bsCua(dangChon).ten}, ${dangChon.gio} ${thu(tuMa(dangChon.ngay)).toLowerCase()} ${ngayViet(tuMa(dangChon.ngay))}`;
+  if (h) { $("#huy-nd").textContent = `${tt}. Hủy rồi thì ca này mở lại cho người khác đặt.`; $("#huy").showModal(); }
+  else { $("#dg form").reset(); sao = 0; veSao(); $("#sao-loi").hidden = true; $("#dg-nd").textContent = tt; $("#dg").showModal(); }
+});
+$("#huy-ok").addEventListener("click", () => { $("#huy").close(); capNhat(dangChon.id, { tt: "CANCELLED" }); thongBao("Đã hủy lịch"); });
+$("#dg form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!sao) return ($("#sao-loi").hidden = false, $(".sao input").focus());
+  $("#dg").close(); capNhat(dangChon.id, { sao, binhLuan: $("#bl").value.trim(), guiLuc: ngayViet(BAY_GIO) }); thongBao("Cảm ơn bạn đã đánh giá");
+});
+</script>
+</body>
+</html>

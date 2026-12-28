@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Đặt nhanh – Phòng khám Mây Xanh</title>
+<style>
+.lui { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 8px; color: var(--primary); font-weight: 600; }
+.lui svg { width: 20px; height: 20px; }
+.ma { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-block: 24px; padding: 22px 24px; border-radius: var(--radius); background: var(--soft); }
+.ma b { display: block; font-size: 38px; line-height: 1.2; letter-spacing: .06em; color: var(--deep); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main class="page"><div class="wrap"><div class="hep" id="cho"></div></div></main>
+<script src="chung.js"></script>
+<script>
+dungTrang("bac-si.html", false);
+const q = new URLSearchParams(location.search), ngay = q.get("ngay") ?? "", gio = q.get("gio") ?? "";
+const b = BAC_SI_HIEN.find((x) => x.id === Number(q.get("bs")));
+const con = () => b && /^\d{4}-\d\d-\d\d$/.test(ngay) && caTrong(b, ngay).includes(gio);
+const phieu = () => `<dl class="phieu" style="margin-top:24px"><div><dt>Bác sĩ</dt><dd>BS. ${sach(b.ten)}, ${sach(b.khoa)}</dd></div><div><dt>Thời gian</dt><dd>${gio} – ${gioXong(b, gio)}, ${thu(tuMa(ngay)).toLowerCase()} ${ngayViet(tuMa(ngay))}</dd></div></dl>`;
+
+function hetCa() {
+  $("#cho").innerHTML = `<h1 tabindex="-1">Ca này không còn trống</h1><p class="lead">Có thể vừa có người đặt. Bạn chọn giờ khác nhé.</p><a class="btn" style="margin-top:24px" href="${b ? `chon-ca.html?bs=${b.id}` : "bac-si.html"}">Chọn giờ khác</a>`;
+  $("h1").focus();
+}
+if (!con()) hetCa();
+else {
+  $("#cho").innerHTML = `<a class="lui" href="chon-ca.html?bs=${b.id}&ngay=${ngay}&gio=${gio}">${icon("back")}Đổi giờ khác</a>
+    <h1>Đặt nhanh</h1><p class="lead">Không cần tài khoản. Đặt xong bạn nhận một mã để xem hoặc hủy lịch.</p>${phieu()}
+    <form novalidate><div class="note bad" role="alert" id="loi-chung" hidden style="margin-bottom:18px"></div>
+      <div class="field"><label for="ten">Họ và tên người khám</label><input id="ten" autocomplete="name" maxlength="100" aria-describedby="ten-loi"><p class="err" id="ten-loi" hidden></p></div>
+      <div class="field"><label for="sdt">Số điện thoại</label><input id="sdt" type="tel" autocomplete="tel" aria-describedby="sdt-gy sdt-loi"><p class="goi-y" id="sdt-gy">Mỗi số giữ được một lịch đặt nhanh sắp tới.</p><p class="err" id="sdt-loi" hidden></p></div>
+      <button class="btn full" type="submit">Xác nhận đặt lịch</button></form>`;
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ten = $("#ten").value.trim(), sdt = $("#sdt").value.trim();
+    const o1 = loiO($("#ten"), ten ? "" : "Bạn chưa nhập họ tên"), o2 = loiO($("#sdt"), !sdt ? "Bạn chưa nhập số điện thoại" : sdtDung(sdt) ? "" : "Số điện thoại gồm 10 số, bắt đầu bằng 0");
+    if (!o1 || !o2) return $(o1 ? "#sdt" : "#ten").focus();
+    const so = sdtDep(sdt);
+    const trung = layKham().some((l) => l.nhanh && l.sdt === so && l.tt === "CONFIRMED" && conTieng(l) > 0);
+    $("#loi-chung").hidden = !trung;
+    if (trung) return ($("#loi-chung").innerHTML = '<span>Số này đang có một lịch đặt nhanh sắp tới. Bạn <a class="link" style="color:inherit" href="tra-cuu.html">tra cứu lịch đó</a>, hoặc đăng nhập để đặt thêm.</span>');
+    if (!con()) return hetCa();
+    // Bỏ các ký tự dễ đọc nhầm như 0, O, 1, I
+    const chu = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", ma = Array.from(crypto.getRandomValues(new Uint32Array(6)), (n) => chu[n % chu.length]).join("");
+    ghi("kham2", [...layKham(), { bs: b.id, id: Math.max(...layKham().map((l) => l.id)) + 1, ngay, gio, ten, sdt: so, nhanh: true, ma, tt: "CONFIRMED" }]);
+    $("#cho").innerHTML = `<h1 tabindex="-1">Đặt lịch thành công</h1><p class="lead">Lưu lại mã này. Muốn xem hoặc hủy lịch thì cần số điện thoại và mã.</p>
+      <div class="ma"><div>Mã đặt lịch<b>${ma}</b></div><button class="btn" type="button" id="chep">${icon("copy")}Sao chép mã</button></div>${phieu()}
+      <div class="nut" style="margin-top:24px"><a class="btn line" href="tra-cuu.html">Tra cứu lịch</a><a class="btn line" href="landing.html">Về trang chủ</a></div>`;
+    $("#chep").addEventListener("click", () => navigator.clipboard?.writeText(ma).then(() => thongBao("Đã chép mã"), () => thongBao("Chưa chép được, bạn ghi lại giúp nhé")));
+    scrollTo(0, 0); $("h1").focus({ preventScroll: true });
+  });
+}
+</script>
+</body>
+</html>

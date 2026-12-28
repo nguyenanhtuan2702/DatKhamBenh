@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Tìm bác sĩ – Phòng khám Mây Xanh</title>
+<style>
+.loc { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 28px 32px; }
+.loc label { cursor: pointer; }
+.loc input { position: absolute; opacity: 0; }
+.loc span { display: flex; align-items: center; min-height: 50px; padding: 8px 20px; border: 1.5px solid var(--field); border-radius: 12px; background: #fff; font-weight: 500; }
+.loc span:hover { background: var(--soft); }
+.loc input:checked + span { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.loc input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 3px; }
+.ds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
+.ds li { display: grid; grid-template-columns: 168px 1fr; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.ds svg.face { width: 100%; height: 100%; }
+.ds .tt { padding: 22px; display: flex; flex-direction: column; gap: 3px; }
+.ds .khoa { color: var(--primary); font-weight: 600; }
+.ds .gan { margin-block: 10px 16px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ds .btn { margin-top: auto; }
+.ds .btn { white-space: nowrap; }
+@media (max-width: 1199px) { .ds { gap: 18px; } .ds li { grid-template-columns: 124px 1fr; } .ds .tt { padding: 18px; } }
+/* Máy tính bảng dọc: vẫn 2 cột, ảnh thu nhỏ thành ô vuông */
+@media (max-width: 899px) { .ds li { grid-template-columns: 104px 1fr; } .ds svg.face { width: 88px; height: 96px; margin: 16px 0 0 16px; border-radius: 12px; } .ds .btn { padding-inline: 10px; } }
+@media (max-width: 599px) { .ds { grid-template-columns: 1fr; } .ds li { grid-template-columns: 104px 1fr; } .ds svg.face { width: 88px; height: 96px; margin: 16px 0 0 16px; border-radius: 12px; } .ds .tt { padding: 16px; } .loc span { min-height: 48px; padding: 8px 15px; } .loc { gap: 8px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="wrap">
+    <h1>Tìm bác sĩ</h1>
+    <p class="lead">Chọn chuyên khoa để lọc. Chưa biết khám khoa nào thì <a class="link" href="landing.html#chuyen-khoa">nhờ gợi ý</a>.</p>
+    <fieldset class="loc" aria-label="Lọc theo chuyên khoa"></fieldset>
+    <p class="muted" id="dem" aria-live="polite"></p>
+    <ul class="ds"></ul>
+  </div>
+</main>
+<script src="chung.js"></script>
+<script>
+dungTrang("bac-si.html");
+const muon = new URLSearchParams(location.search).get("khoa");
+let khoa = KHOA_HIEN.some((k) => k.ten === muon) ? muon : "";
+$(".loc").innerHTML = ["", ...KHOA_HIEN.map((k) => k.ten)].map((t) =>
+  `<label><input type="radio" name="khoa" value="${sach(t)}"${t === khoa ? " checked" : ""}><span>${sach(t || "Tất cả")}</span></label>`).join("");
+
+function ve() {
+  if (biLoi("loi-tai")) { $("#dem").textContent = ""; return baoLoiTai($(".ds"), ve); }
+  const ds = BAC_SI_HIEN.filter((b) => !khoa || b.khoa === khoa);
+  $("#dem").textContent = `${ds.length} bác sĩ${khoa ? " khoa " + khoa : ""}`;
+  if (!ds.length) return ($(".ds").innerHTML = "<li style=\"display:block;padding:28px\">Khoa này chưa có bác sĩ. Bạn chọn khoa khác nhé.</li>");
+  $(".ds").innerHTML = ds.map((b) => {
+    const g = caGanNhat(b);
+    return `<li>${khuonMat(b)}<div class="tt"><h3>BS. ${sach(b.ten)}</h3><p class="khoa">${sach(b.khoa)}</p><p>${sach(b.kinhNghiem)}</p><p class="muted">${chuDiem(b)}</p>
+      <p class="gan">${g ? `Ca trống gần nhất:<br><b>${thu(g.d)}, ${ngayViet(g.d)} lúc ${g.gio}</b>` : "Chưa có giờ trống trong 14 ngày tới"}</p>
+      <a class="btn" href="chon-ca.html?bs=${b.id}">Xem giờ trống</a></div></li>`;
+  }).join("");
+}
+$(".loc").addEventListener("change", (e) => { khoa = e.target.value; ve(); });
+ve();
+</script>
+</body>
+</html>

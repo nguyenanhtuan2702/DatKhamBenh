@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phòng khám Mây Xanh</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+section { padding-block: clamp(52px, 7vw, 88px); }
+.hero h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.15; }
+section h2 { font-size: clamp(27px, 3vw, 36px); }
+.head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+
+/* ===== MỞ ĐẦU ===== */
+.hero { background: var(--soft); padding-block: 0 104px; }
+.hero .wrap { display: grid; grid-template-columns: 1.02fr 1fr; gap: 40px; align-items: center; }
+.hero p { font-size: 20px; color: var(--ink); max-width: 44ch; margin-block: 20px 30px; }
+.hero .acts { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero .art { width: 100%; height: auto; display: block; align-self: end; margin-top: 28px; }
+
+.quick { margin-top: -64px; padding: 0; position: relative; }
+.quick ul { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgb(20 50 60 / .09); overflow: hidden; }
+.quick li + li { border-left: 1px solid var(--line); }
+.quick a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 136px; padding: 18px; font-weight: 600; font-size: 18px; text-align: center; }
+.quick a:hover { background: var(--soft); }
+.quick svg { width: 38px; height: 38px; color: var(--primary); }
+
+/* ===== CHUYÊN KHOA ===== */
+.spec { display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: stretch; }
+.spec ul { border-top: 1px solid var(--line); }
+.spec li a { display: grid; grid-template-columns: 52px 1fr auto; gap: 18px; align-items: center; min-height: 92px; padding: 14px 12px; border-bottom: 1px solid var(--line); }
+.spec li a:hover { background: var(--soft); }
+.spec li svg:first-child { width: 36px; height: 36px; color: var(--primary); justify-self: center; }
+.spec li p { color: var(--muted); font-size: 16px; }
+.ai { background: var(--deep); color: #fff; border-radius: var(--radius); padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+.ai h3 { font-size: 25px; }
+.ai label { font-weight: 500; }
+.ai textarea { width: 100%; flex: 1; min-height: 120px; padding: 14px; border: 2px solid transparent; border-radius: calc(var(--radius) * .6); background: #fff; color: var(--ink); font: 400 17px/1.5 var(--font); resize: vertical; }
+.ai textarea::placeholder { color: #5d6e76; }
+.ai small { font-size: 15px; line-height: 1.5; }
+.ai :focus-visible { outline-color: #fff; }
+
+/* ===== BÁC SĨ ===== */
+.docs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.docs li { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+.docs svg.face { width: 100%; height: 210px; display: block; background: var(--soft); }
+.docs div { padding: 20px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.docs b { color: var(--primary); font-weight: 600; }
+.docs p { color: var(--muted); font-size: 16px; }
+.docs .btn { margin-top: auto; width: 100%; padding-inline: 12px; }
+.docs p:last-of-type { margin-bottom: 18px; }
+
+/* ===== CÁC BƯỚC ===== */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; counter-reset: b; }
+.steps li { counter-increment: b; padding-top: 18px; border-top: 4px solid var(--primary); }
+.steps h3::before { content: counter(b) ". "; }
+.steps p { color: var(--muted); margin-top: 6px; }
+
+/* ===== GIỚI THIỆU + CHƯƠNG TRÌNH ===== */
+.about { background: var(--deep); color: #fff; }
+.about .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+.about p { margin-block: 16px 26px; font-size: 18px; max-width: 54ch; }
+.offer { background: #fff; color: var(--ink); border-radius: var(--radius); padding: 34px; }
+.offer p { font-size: 17px; color: var(--muted); margin-block: 10px 18px; }
+.offer li { display: flex; gap: 12px; padding-block: 9px; border-top: 1px solid var(--line); }
+.offer li svg { color: var(--primary); width: 22px; height: 22px; margin-top: 3px; }
+.offer .btn { width: 100%; margin-top: 18px; }
+
+/* ===== TIN TỨC + SỰ KIỆN ===== */
+.news { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; }
+.news h2 { margin-bottom: 24px; }
+.news .post { display: grid; grid-template-columns: 148px 1fr; gap: 20px; align-items: center; padding-block: 16px; border-top: 1px solid var(--line); }
+.news .pic { aspect-ratio: 4 / 3; border-radius: calc(var(--radius) * .6); background: var(--soft); color: var(--primary); display: grid; place-items: center; }
+.news .pic svg { width: 52px; height: 52px; stroke-width: 1.4; }
+.news time, .news .post p { color: var(--muted); font-size: 16px; }
+.news a:hover h3 { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+.news .ev { display: grid; grid-template-columns: 72px 1fr; gap: 18px; padding-block: 18px; border-top: 1px solid var(--line); }
+.news .day { text-align: center; border-radius: calc(var(--radius) * .5); background: var(--soft); color: var(--deep); padding: 8px 4px; font-size: 15px; line-height: 1.3; align-self: start; }
+.news .day b { display: block; font-size: 28px; line-height: 1.1; }
+
+/* ===== LIÊN HỆ ===== */
+.contact { display: grid; grid-template-columns: 1fr 1.25fr; gap: 44px; align-items: stretch; }
+.contact li { display: flex; gap: 16px; padding-block: 15px; border-top: 1px solid var(--line); }
+.contact li svg { color: var(--primary); margin-top: 2px; }
+.contact li b { display: block; }
+.contact ul { margin-top: 24px; }
+.contact .tel { font-size: 22px; font-weight: 700; color: var(--primary); }
+.contact .sos { color: var(--danger); }
+.map { min-height: 380px; border-radius: var(--radius); background: var(--soft); border: 1px solid var(--line); display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 24px; }
+.map svg { width: 56px; height: 56px; color: var(--primary); }
+.map p { color: var(--muted); }
+
+@media (max-width: 1199px) {
+  .docs { grid-template-columns: repeat(2, 1fr); }
+  .docs li { display: grid; grid-template-columns: 38% 1fr; }
+  .docs svg.face { height: 100%; }
+  .about .wrap, .news { gap: 36px; }
+}
+/* Máy tính bảng dọc: vẫn giữ hình cạnh chữ ở đầu trang, bác sĩ xếp 2 cột */
+@media (max-width: 899px) {
+  .hero .wrap { gap: 20px; }
+  .hero p { font-size: 18px; margin-block: 14px 22px; }
+  .hero .acts .btn { padding-inline: 18px; }
+  .spec, .about .wrap, .news { grid-template-columns: 1fr; }
+  .docs li { grid-template-columns: 1fr; }
+  .docs svg.face { height: 180px; }
+  .steps { gap: 24px; }
+  .contact { grid-template-columns: 1fr 1fr; gap: 28px; }
+  .quick a { min-height: 120px; padding: 14px 6px; font-size: 17px; }
+}
+@media (max-width: 599px) {
+  .hero { padding-block: 36px 84px; }
+  .hero .wrap, .contact, .steps { grid-template-columns: 1fr; }
+  .hero .acts .btn { flex: 1 1 100%; }
+  .hero .art { margin-top: 0; }
+  .quick ul { grid-template-columns: 1fr 1fr; }
+  .quick li:nth-child(3) { border-left: 0; }
+  .quick li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .map { min-height: 260px; }
+  .docs { grid-template-columns: 1fr; }
+  .docs li { grid-template-columns: 112px 1fr; }
+  .docs svg.face { height: 100%; }
+  .docs .btn { padding-inline: 8px; white-space: nowrap; }
+  .docs h3 { font-size: 19px; }
+  .docs div { padding: 16px; }
+  .news .post { grid-template-columns: 96px 1fr; gap: 14px; }
+  .news .pic svg { width: 38px; height: 38px; }
+  .news .post p { display: none; }
+  .spec li a { grid-template-columns: 42px 1fr auto; gap: 12px; padding-inline: 4px; }
+  .ai, .offer { padding: 24px; }
+}
+#goi-y > * { margin-top: 12px; }
+</style>
+</head>
+<body>
+<main id="dau">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Đặt lịch khám theo giờ bạn rảnh</h1>
+        <p>Chọn bác sĩ, xem ca còn trống và giữ chỗ ngay trên web. Đến đúng giờ là được khám.</p>
+        <div class="acts">
+          <a class="btn" href="bac-si.html"><svg class="i" aria-hidden="true"><use href="#cal"/></svg>Đặt lịch khám</a>
+          <a class="btn line" href="#bac-si">Xem bác sĩ</a>
+        </div>
+      </div>
+      <!-- Hình minh họa, sau này có thể thay bằng ảnh thật của phòng khám -->
+      <svg class="art" viewBox="0 0 640 520" role="img" aria-label="Bác sĩ đang trò chuyện với bệnh nhân bên cửa sổ">
+        <defs><clipPath id="win"><path d="M80 440V250C80 115 187 30 320 30s240 85 240 220v190z"/></clipPath></defs>
+        <g clip-path="url(#win)">
+          <rect width="640" height="520" fill="var(--sky)"/>
+          <circle cx="384" cy="106" r="34" fill="var(--warm)"/>
+          <path d="M150 150c4-22 34-26 44-8 16-10 38 0 38 18h-96c0-6 6-10 14-10z" fill="#fff" opacity=".85"/>
+          <path d="M0 330c90-80 190-70 280-20s220 30 360-50v260H0z" fill="var(--hill1)"/>
+          <path d="M0 390c120-60 230-20 340-10s200-20 300-60v200H0z" fill="var(--hill2)"/>
+        </g>
+        <path d="M320 30v400M80 250h480" stroke="#fff" stroke-width="9"/>
+        <!-- bệnh nhân -->
+        <path d="M118 450c0-92 28-142 92-142s96 50 96 142z" fill="var(--warm)"/>
+        <path d="M262 352c22 24 32 52 36 98h-46z" fill="#000" opacity=".07"/>
+        <path d="M190 270h40v44c0 12-9 20-20 20s-20-8-20-20z" fill="var(--skin2)"/>
+        <ellipse cx="212" cy="236" rx="42" ry="48" fill="var(--skin1)"/>
+        <path d="M168 244c-8-52 18-74 48-72 26 2 44 18 40 44-14 2-30-4-40-14-4 14-18 24-30 26-2 10-8 16-18 16z" fill="var(--hair)"/>
+        <circle cx="222" cy="238" r="3.500" fill="var(--hair)"/><circle cx="244" cy="238" r="3.500" fill="var(--hair)"/>
+        <path d="M224 258c6 7 14 7 19 1" fill="none" stroke="#8d4a35" stroke-width="3" stroke-linecap="round"/>
+        <!-- bác sĩ -->
+        <path d="M344 450c0-98 32-148 98-148s102 50 102 148z" fill="#fff"/>
+        <path d="M544 450c0-60-12-102-36-126 6 40 8 82 4 126z" fill="#17303a" opacity=".08"/>
+        <path d="M414 308l28 66 30-66-14-8h-30z" fill="var(--primary)"/>
+        <path d="M424 268h38v42l-19 26-19-26z" fill="var(--skin2)"/>
+        <path d="M390 296c-14-84 6-134 54-134s66 48 54 132c-6 10-18 12-26 4l-60 2c-8 6-18 4-22-4z" fill="var(--hair)"/>
+        <ellipse cx="440" cy="234" rx="39" ry="46" fill="var(--skin1)"/>
+        <path d="M398 228c0-36 18-52 44-52 24 0 40 16 40 50-20-4-36-14-46-28-8 14-20 24-38 30z" fill="var(--hair)"/>
+        <circle cx="414" cy="238" r="3.500" fill="var(--hair)"/><circle cx="436" cy="238" r="3.500" fill="var(--hair)"/>
+        <path d="M415 257c6 7 14 7 20 1" fill="none" stroke="#8d4a35" stroke-width="3" stroke-linecap="round"/>
+        <path d="M408 312c-10 40-2 74 22 78M476 312c12 30 10 56 2 72" fill="none" stroke="var(--deep)" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="476" cy="392" r="11" fill="var(--deep)"/><circle cx="476" cy="392" r="5" fill="var(--sky)"/>
+        <!-- bàn -->
+        <rect x="36" y="440" width="568" height="80" fill="#fff"/><rect x="24" y="428" width="592" height="22" rx="8" fill="var(--deep)"/>
+        <rect x="296" y="412" width="78" height="16" rx="3" fill="var(--soft)"/><path d="M306 412h58" stroke="var(--primary)" stroke-width="3"/>
+        <path d="M560 384c-26-10-34-34-28-58 20 8 32 28 28 58zM564 384c-2-34 10-54 32-62 6 26-6 50-32 62z" fill="var(--hill2)"/>
+        <path d="M540 382h46l-6 46h-34z" fill="var(--warm)"/>
+      </svg>
+    </div>
+  </div>
+
+  <section class="quick" aria-label="Thao tác nhanh">
+    <ul class="wrap">
+      <li><a href="bac-si.html"><svg class="i" aria-hidden="true"><use href="#find"/></svg>Tìm bác sĩ</a></li>
+      <li><a href="#chuyen-khoa"><svg class="i" aria-hidden="true"><use href="#grid"/></svg>Chuyên khoa</a></li>
+      <li><a href="bac-si.html"><svg class="i" aria-hidden="true"><use href="#cal"/></svg>Đặt lịch khám</a></li>
+      <li><a href="lich-cua-toi.html"><svg class="i" aria-hidden="true"><use href="#list"/></svg>Lịch hẹn của tôi</a></li>
+    </ul>
+  </section>
+
+  <section id="chuyen-khoa">
+    <div class="wrap">
+      <div class="head"><div><h2>Bạn cần khám khoa nào?</h2><p class="lead">Chọn chuyên khoa để xem bác sĩ và giờ còn trống.</p></div></div>
+      <div class="spec">
+        <ul id="specs"></ul>
+        <form class="ai">
+          <h3>Chưa biết nên khám khoa nào?</h3>
+          <label for="sym">Kể triệu chứng, hệ thống sẽ gợi ý chuyên khoa phù hợp.</label>
+          <textarea id="sym" placeholder="Ví dụ: đau đầu, khó ngủ mấy hôm nay"></textarea>
+          <button class="btn white" type="submit">Gợi ý chuyên khoa</button>
+          <small>Chỉ để tham khảo, không thay cho chẩn đoán của bác sĩ. Trường hợp nguy cấp hãy gọi 115.</small>
+          <div id="goi-y" aria-live="polite"></div>
+      </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="bac-si" class="band">
+    <div class="wrap">
+      <div class="head"><div><h2>Bác sĩ của phòng khám</h2><p class="lead">Xem kinh nghiệm, ngày khám rồi chọn giờ hợp với bạn.</p></div>
+        <a class="btn line" href="bac-si.html">Xem tất cả bác sĩ</a></div>
+      <ul class="docs" id="docs"></ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head"><h2>Đặt lịch chỉ ba bước</h2></div>
+      <ol class="steps">
+        <li><h3>Chọn bác sĩ</h3><p>Tìm theo chuyên khoa, xem kinh nghiệm và đánh giá.</p></li>
+        <li><h3>Chọn ngày, giờ</h3><p>Chỉ hiện những ca còn trống. Bấm đặt là giữ chỗ ngay, không cần chờ duyệt.</p></li>
+        <li><h3>Đến khám</h3><p>Bận đột xuất thì tự hủy trên web, trước giờ khám ít nhất 2 tiếng.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="gioi-thieu" class="about">
+    <div class="wrap">
+      <div>
+        <h2>Phòng khám nhỏ, bác sĩ có thời gian nghe bạn</h2>
+        <p>Mỗi ca khám chỉ nhận một bệnh nhân, kéo dài từ 20 đến 60 phút tùy chuyên khoa. Bạn không phải bốc số hay ngồi chờ lâu.</p>
+        <a class="btn white" href="gioi-thieu.html">Tìm hiểu phòng khám</a>
+      </div>
+      <div class="offer">
+        <h3>Gói khám sức khỏe tổng quát</h3>
+        <p>Dành cho người muốn kiểm tra sức khỏe định kỳ.</p>
+        <ul>
+          <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Khám nội tổng quát, đo huyết áp</li>
+          <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Bác sĩ giải thích kết quả tại chỗ</li>
+          <li><svg class="i" aria-hidden="true"><use href="#ok"/></svg>Hẹn giờ trước, không cần chờ</li>
+        </ul>
+        <a class="btn" href="goi-kham.html">Xem gói khám</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="tin-tuc">
+    <div class="wrap news">
+      <div>
+        <h2>Cẩm nang sức khỏe</h2>
+        <div id="posts"></div>
+      </div>
+      <div>
+        <h2>Sự kiện sắp tới</h2>
+        <div id="events"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lien-he" class="band">
+    <div class="wrap contact">
+      <div>
+        <h2>Liên hệ và đường đi</h2>
+        <ul>
+          <li><svg class="i" aria-hidden="true"><use href="#phone"/></svg><div><b>Hotline đặt lịch</b><a class="tel" href="tel:02855501234">028 5550 1234</a></div></li>
+          <li><svg class="i" aria-hidden="true" style="color:var(--danger)"><use href="#plus"/></svg><div><b>Cấp cứu</b><a class="tel sos" href="tel:115">115</a></div></li>
+          <li><svg class="i" aria-hidden="true"><use href="#pin"/></svg><div><b>Địa chỉ</b>123 Đường Mẫu, TP. Hồ Chí Minh</div></li>
+          <li><svg class="i" aria-hidden="true"><use href="#clock"/></svg><div><b>Giờ mở cửa</b>Thứ 2 đến thứ 7, 8:00 – 17:00</div></li>
+          <li><svg class="i" aria-hidden="true"><use href="#mail"/></svg><div><b>Email</b>lienhe@clinic.test</div></li>
+        </ul>
+      </div>
+      <div class="map"><svg class="i" aria-hidden="true"><use href="#pin"/></svg><h3>Chỗ này gắn Google Maps</h3><p>Có địa chỉ thật thì thay bằng bản đồ thật.</p></div>
+    </div>
+  </section>
+</main>
+<script src="chung.js"></script>
+<script>
+dungTrang("");
+
+$("#specs").innerHTML = KHOA_HIEN.map((k) =>
+  `<li><a href="bac-si.html?khoa=${encodeURIComponent(k.ten)}">${icon(k.icon)}<div><h3>${sach(k.ten)}</h3><p>${sach(k.moTa)}</p></div>${icon("go")}</a></li>`).join("");
+
+// Trang chủ chỉ giới thiệu 4 bác sĩ, bấm "Xem tất cả" để thấy hết
+$("#docs").innerHTML = BAC_SI_HIEN.filter((b) => [1, 3, 4, 6].includes(b.id)).map((b) =>
+  `<li>${khuonMat(b)}<div><h3>BS. ${sach(b.ten)}</h3><b>${sach(b.khoa)}</b><p>${sach(b.kinhNghiem)}</p><p>${b.lich}</p><a class="btn line" href="chon-ca.html?bs=${b.id}">Xem giờ trống</a></div></li>`).join("");
+
+$("#posts").innerHTML = BAI_VIET.map((b) =>
+  `<a class="post" href="bai-viet.html?id=${b.id}"><span class="pic">${icon(b.icon)}</span><span><time>${b.ngay}</time><h3>${b.ten}</h3><p>${b.tom}</p></span></a>`).join("");
+
+const events = [
+  ["09", "Tháng 1", "Đo huyết áp miễn phí", "Thứ 7, 8:00 – 11:00"],
+  ["16", "Tháng 1", "Trò chuyện: dinh dưỡng cho bé ngày lạnh", "Thứ 7, 9:00 – 10:30"],
+  ["23", "Tháng 1", "Tư vấn chăm sóc da mùa Tết", "Thứ 7, 14:00 – 16:00"],
+];
+$("#events").innerHTML = events.map(([d, m, h, p]) =>
+  `<div class="ev"><div class="day"><b>${d}</b>${m}</div><div><h3>${h}</h3><time>${p}</time></div></div>`).join("");
+
+// Gợi ý chuyên khoa bằng AI cần đăng nhập (UC07). Bản mẫu chỉ dò vài từ, web thật thì backend hỏi AI
+const TU_KHOA = { "Thần kinh": ["đau đầu", "mất ngủ", "khó ngủ", "chóng mặt", "tê"], "Tâm lý": ["lo âu", "căng thẳng", "buồn", "mất ngủ", "khó ngủ"], "Da liễu": ["mụn", "ngứa", "nổi mẩn", "dị ứng", "rụng tóc"], "Nhi": ["bé", "con tôi", "trẻ"], "Nội tổng quát": ["sốt", "ho", "đau bụng", "mệt", "huyết áp"] };
+$(".ai").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const chu = ` ${$("#sym").value.trim().toLowerCase().replace(/[.,;!?\n]/g, " ")} `, kq = $("#goi-y");
+  if (!chu.trim()) { kq.innerHTML = "<p>Bạn nhập triệu chứng trước nhé.</p>"; return $("#sym").focus(); }
+  if (!benhNhan()) return (kq.innerHTML = '<p>Bạn cần đăng nhập để dùng gợi ý.</p><a class="btn white full" href="dang-nhap.html?ve=landing.html">Đăng nhập</a>');
+  if (XEM_LOI === "ai-loi") return (kq.innerHTML = "<p>Chưa gợi ý được lúc này. Bạn tự chọn khoa trong danh sách, hoặc thử lại sau.</p>");
+  const khoa = KHOA_HIEN.filter((k) => (TU_KHOA[k.ten] ?? []).some((t) => chu.includes(` ${t} `)));
+  kq.innerHTML = khoa.length ? `<p><b>Bạn có thể khám khoa:</b></p>${khoa.map((k) => `<a class="btn white full" href="bac-si.html?khoa=${encodeURIComponent(k.ten)}">${sach(k.ten)}</a>`).join("")}<p>Đây không phải chẩn đoán y khoa.</p>`
+    : "<p>Chưa đủ thông tin để gợi ý. Bạn tả rõ hơn, hoặc tự chọn khoa ở danh sách bên cạnh.</p>";
+});
+</script>
+</body>
+</html>

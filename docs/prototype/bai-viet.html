@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Cẩm nang sức khỏe – Phòng khám Mây Xanh</title>
+</head>
+<body>
+<main class="page"><div class="wrap">
+  <a class="lui" id="lui" href="landing.html#tin-tuc">Cẩm nang sức khỏe</a>
+  <div class="doc" id="cho"></div>
+</div></main>
+<script src="chung.js"></script>
+<script>
+dungTrang("landing.html#tin-tuc");
+$("#lui").insertAdjacentHTML("afterbegin", icon("back"));
+// Link sai hoặc bài đã gỡ thì mở bài mới nhất
+const b = BAI_VIET.find((x) => x.id === new URLSearchParams(location.search).get("id")) ?? BAI_VIET[0];
+document.title = `${b.ten} – Phòng khám Mây Xanh`;
+$("#cho").innerHTML = `<article><h1>${b.ten}</h1><p class="lead">${b.tom} Đăng ngày ${b.ngay}.</p>
+    ${b.noiDung.map(([t, y]) => `<h2>${t}</h2><ul class="y">${y.map((x) => `<li>${x}</li>`).join("")}</ul>`).join("")}
+    <div class="note">Bài viết để tham khảo, không thay cho việc khám bác sĩ.</div></article>
+  <aside><div class="canh"><h2>Cần gặp bác sĩ?</h2><p>Xem bác sĩ khoa ${b.khoa} và giờ còn trống.</p><a class="btn full" href="bac-si.html?khoa=${encodeURIComponent(b.khoa)}">Xem bác sĩ</a></div>
+    <div class="canh"><h2>Bài khác</h2><ul>${BAI_VIET.filter((x) => x !== b).map((x) => `<li><a href="bai-viet.html?id=${x.id}">${x.ten}</a></li>`).join("")}</ul></div></aside>`;
+</script>
+</body>
+</html>

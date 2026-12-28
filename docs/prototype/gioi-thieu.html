@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<title>Giới thiệu – Phòng khám Mây Xanh</title>
+</head>
+<body>
+<main class="page"><div class="wrap">
+  <h1>Về phòng khám Mây Xanh</h1>
+  <p class="lead">Phòng khám tư nhỏ, khám theo giờ hẹn. Bác sĩ có đủ thời gian để hỏi kỹ và giải thích cho bạn hiểu.</p>
+  <div class="doc">
+    <div>
+      <h2>Phòng khám làm việc thế nào</h2>
+      <ul class="y">
+        <li>Mỗi ca chỉ nhận một bệnh nhân, dài từ 20 đến 60 phút tùy chuyên khoa.</li>
+        <li>Đặt trên web là giữ được chỗ, không cần chờ ai duyệt.</li>
+        <li>Bận thì tự hủy trên web, trước giờ khám ít nhất 2 tiếng. Gần giờ hơn thì gọi lễ tân.</li>
+      </ul>
+      <h2>Một lần đi khám</h2>
+      <ol class="buoc">
+        <li><div><h3>Đến trước vài phút</h3><p class="muted">Đọc tên hoặc số điện thoại cho lễ tân.</p></div></li>
+        <li><div><h3>Gặp bác sĩ đúng giờ hẹn</h3><p class="muted">Đem theo kết quả khám cũ và các thuốc đang dùng nếu có.</p></div></li>
+        <li><div><h3>Đánh giá sau khi khám</h3><p class="muted">Góp ý của bạn hiện ở trang bác sĩ, giúp người khác dễ chọn.</p></div></li>
+      </ol>
+      <h2>Bác sĩ của phòng khám</h2>
+      <ul class="y" id="bs"></ul>
+    </div>
+    <aside>
+      <div class="canh"><h2>Giờ mở cửa</h2><p>Thứ 2 đến thứ 7<br>8:00 – 17:00</p><a class="btn full" href="bac-si.html">Đặt lịch khám</a></div>
+      <div class="canh"><h2>Địa chỉ</h2><p>123 Đường Mẫu, TP. Hồ Chí Minh</p><a class="btn line full" href="landing.html#lien-he">Xem đường đi</a></div>
+    </aside>
+  </div>
+</div></main>
+<script src="chung.js"></script>
+<script>
+dungTrang("gioi-thieu.html");
+$("#bs").innerHTML = BAC_SI_HIEN.map((b) => `<li><a class="link" href="chon-ca.html?bs=${b.id}">BS. ${sach(b.ten)}</a>, ${sach(b.khoa)}, ${sach(b.kinhNghiem)}</li>`).join("");
+</script>
+</body>
+</html>
