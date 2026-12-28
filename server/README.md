@@ -31,6 +31,16 @@ Một request đi theo thứ tự: `routes` → `controllers` → `services` →
 - `utils/`: hàm, class dùng chung
 - `prisma/`: contract và kết nối database
 
+## Dữ liệu mẫu
+
+```bash
+npm run seed
+```
+
+Tạo 5 chuyên khoa, 1 admin, 6 bác sĩ và giờ làm. Chạy lại nhiều lần được, cái nào có rồi thì bỏ qua.
+
+Email các tài khoản mẫu và mật khẩu mặc định nằm trong `src/prisma/seed.ts`. Muốn đổi mật khẩu thì đặt `SEED_PASSWORD` trong `.env` trước khi chạy lần đầu. Database trên mạng thì bắt buộc phải đặt.
+
 ## Sửa database
 
 File cần sửa là `src/prisma/contract.prisma`. Sửa xong chạy theo thứ tự:
@@ -63,9 +73,10 @@ npx prisma migration status
    ```
 
    Mật khẩu có `@` thì viết `%40`, có `#` thì viết `%23`.
-3. Cài package rồi tạo bảng:
+3. Cài package, tạo bảng rồi thêm dữ liệu mẫu:
 
    ```bash
    npm install
    npx prisma db migrate
+   npm run seed
    ```
