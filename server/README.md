@@ -25,11 +25,32 @@ Một request đi theo thứ tự: `routes` → `controllers` → `services` →
 - `routes/`: đường dẫn nào gọi hàm nào
 - `controllers/`: nhận request, gọi service, trả kết quả
 - `services/`: xử lý chính, chỉ chỗ này được gọi database
-- `middleware/`: các bước chạy chung, ví dụ bắt lỗi
+- `middleware/`: các bước chạy chung: kiểm tra dữ liệu, đăng nhập, quyền, bắt lỗi
 - `schemas/`: luật kiểm tra dữ liệu gửi lên (Yup)
 - `types/`: kiểu dữ liệu dùng chung
 - `utils/`: hàm, class dùng chung
 - `prisma/`: contract và kết nối database
+
+## API tài khoản
+
+Đường dẫn bắt đầu bằng `/api/v1`. Body gửi dạng JSON.
+
+| API | Body | Ai gọi được |
+|---|---|---|
+| `POST /auth/register` | `email`, `password`, `fullName`, `phone`, `dateOfBirth` | Ai cũng được |
+| `POST /auth/login` | `email`, `password` | Bệnh nhân |
+| `POST /auth/staff/login` | `email`, `password` | Bác sĩ, admin |
+| `POST /auth/refresh` | `refreshToken` | Ai có refresh token |
+| `POST /auth/logout` | `refreshToken` | Ai có refresh token |
+| `GET /auth/me` | | Đã đăng nhập |
+| `GET /patients/:id` | | Bệnh nhân, chỉ hồ sơ của mình |
+| `PATCH /patients/:id` | `fullName`, `phone`, `dateOfBirth`, gửi ô nào sửa ô đó | Bệnh nhân, chỉ hồ sơ của mình |
+
+Ngày sinh viết dạng `1996-05-12`. `:id` ở `/patients` là `patientId`, có trong kết quả đăng nhập.
+
+Ba API cuối phải kèm access token. Trong Postman: đăng nhập, chép `accessToken`, qua API cần gọi mở thẻ Authorization, chọn Bearer Token rồi dán vào.
+
+Access token sống 15 phút, refresh token sống 7 ngày và chỉ dùng được một lần. Mỗi tài khoản chỉ giữ một refresh token, nên đăng nhập ở máy khác thì máy cũ phải đăng nhập lại sau tối đa 15 phút.
 
 ## Dữ liệu mẫu
 
@@ -66,13 +87,19 @@ npx prisma migration status
 ## Cài trên máy khác
 
 1. Tạo database `clinic_booking` trong pgAdmin.
-2. Chép `.env.example` thành `.env` trong thư mục `server` (file `.env` không đưa lên git), rồi sửa lại mật khẩu:
+2. Chép `.env.example` thành `.env` trong thư mục `server` (file `.env` không đưa lên git), rồi sửa lại mật khẩu database:
 
    ```
    DATABASE_URL="postgresql://postgres:MAT_KHAU@localhost:5432/clinic_booking"
    ```
 
    Mật khẩu có `@` thì viết `%40`, có `#` thì viết `%23`.
+
+   Điền thêm `JWT_ACCESS_SECRET` và `JWT_REFRESH_SECRET`, mỗi dòng một chuỗi ngẫu nhiên khác nhau. Chạy lệnh này hai lần để lấy hai chuỗi:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+   ```
 3. Cài package, tạo bảng rồi thêm dữ liệu mẫu:
 
    ```bash

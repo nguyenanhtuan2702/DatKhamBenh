@@ -1,15 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 import type { ApiError } from "../types/api.js";
 import { AppError } from "../utils/AppError.js";
-
-// Lấy giá trị một thuộc tính của lỗi. Lỗi có thể là bất cứ thứ gì
-// nên phải kiểm tra trước, không có thì trả về undefined
-function getProp(err: unknown, key: string): unknown {
-  if (typeof err === "object" && err !== null && key in err) {
-    return (err as Record<string, unknown>)[key];
-  }
-  return undefined;
-}
+import { getProp } from "../utils/getProp.js";
 
 // Đổi các lỗi hay gặp thành AppError để có mã HTTP và câu báo dễ hiểu.
 // Lỗi lạ thì trả về null.

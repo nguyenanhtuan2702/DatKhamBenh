@@ -8,3 +8,9 @@ const SALT_ROUNDS = 12;
 export function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, SALT_ROUNDS);
 }
+
+// So mật khẩu người dùng nhập với bản băm trong database, đúng thì trả về true.
+// Không giải mã bản băm được, bcrypt băm lại mật khẩu vừa nhập rồi so hai bản băm.
+export function checkPassword(password: string, passwordHash: string): Promise<boolean> {
+  return bcrypt.compare(password, passwordHash);
+}
