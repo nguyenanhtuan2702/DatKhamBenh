@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520">
+  <defs><clipPath id="win"><path d="M80 440V250C80 115 187 30 320 30s240 85 240 220v190z"/></clipPath></defs>
+  <g clip-path="url(#win)">
+    <rect width="640" height="520" fill="#bfe3e6"/>
+    <circle cx="384" cy="106" r="34" fill="#f3d9a4"/>
+    <path d="M150 150c4-22 34-26 44-8 16-10 38 0 38 18h-96c0-6 6-10 14-10z" fill="#fff" opacity=".85"/>
+    <path d="M0 330c90-80 190-70 280-20s220 30 360-50v260H0z" fill="#8cc8c6"/>
+    <path d="M0 390c120-60 230-20 340-10s200-20 300-60v200H0z" fill="#5aa8a8"/>
+  </g>
+  <path d="M320 30v400M80 250h480" stroke="#fff" stroke-width="9"/>
+  <!-- bệnh nhân -->
+  <path d="M118 450c0-92 28-142 92-142s96 50 96 142z" fill="#f3d9a4"/>
+  <path d="M262 352c22 24 32 52 36 98h-46z" fill="#000" opacity=".07"/>
+  <path d="M190 270h40v44c0 12-9 20-20 20s-20-8-20-20z" fill="#e5b08a"/>
+  <ellipse cx="212" cy="236" rx="42" ry="48" fill="#f0c5a4"/>
+  <path d="M168 244c-8-52 18-74 48-72 26 2 44 18 40 44-14 2-30-4-40-14-4 14-18 24-30 26-2 10-8 16-18 16z" fill="#2c2a2e"/>
+  <circle cx="222" cy="238" r="3.500" fill="#2c2a2e"/><circle cx="244" cy="238" r="3.500" fill="#2c2a2e"/>
+  <path d="M224 258c6 7 14 7 19 1" fill="none" stroke="#8d4a35" stroke-width="3" stroke-linecap="round"/>
+  <!-- bác sĩ -->
+  <path d="M344 450c0-98 32-148 98-148s102 50 102 148z" fill="#fff"/>
+  <path d="M544 450c0-60-12-102-36-126 6 40 8 82 4 126z" fill="#17303a" opacity=".08"/>
+  <path d="M414 308l28 66 30-66-14-8h-30z" fill="#0b6b74"/>
+  <path d="M424 268h38v42l-19 26-19-26z" fill="#e5b08a"/>
+  <path d="M390 296c-14-84 6-134 54-134s66 48 54 132c-6 10-18 12-26 4l-60 2c-8 6-18 4-22-4z" fill="#2c2a2e"/>
+  <ellipse cx="440" cy="234" rx="39" ry="46" fill="#f0c5a4"/>
+  <path d="M398 228c0-36 18-52 44-52 24 0 40 16 40 50-20-4-36-14-46-28-8 14-20 24-38 30z" fill="#2c2a2e"/>
+  <circle cx="414" cy="238" r="3.500" fill="#2c2a2e"/><circle cx="436" cy="238" r="3.500" fill="#2c2a2e"/>
+  <path d="M415 257c6 7 14 7 20 1" fill="none" stroke="#8d4a35" stroke-width="3" stroke-linecap="round"/>
+  <path d="M408 312c-10 40-2 74 22 78M476 312c12 30 10 56 2 72" fill="none" stroke="#0a4a51" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="476" cy="392" r="11" fill="#0a4a51"/><circle cx="476" cy="392" r="5" fill="#bfe3e6"/>
+  <!-- bàn -->
+  <rect x="36" y="440" width="568" height="80" fill="#fff"/><rect x="24" y="428" width="592" height="22" rx="8" fill="#0a4a51"/>
+  <rect x="296" y="412" width="78" height="16" rx="3" fill="#d9eeee"/><path d="M306 412h58" stroke="#0b6b74" stroke-width="3"/>
+  <path d="M560 384c-26-10-34-34-28-58 20 8 32 28 28 58zM564 384c-2-34 10-54 32-62 6 26-6 50-32 62z" fill="#5aa8a8"/>
+  <path d="M540 382h46l-6 46h-34z" fill="#f3d9a4"/>
+</svg>
