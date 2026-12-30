@@ -27,11 +27,12 @@ export function Logo({ hideName = false }: { hideName?: boolean }) {
         <path d="M21 19.500h6v5h5v6h-5v5h-6v-5h-5v-6h5z" fill="#fff" />
       </Box>
       {!hideName && (
-        <span>
+        // Điện thoại rất hẹp thì chỉ còn hình, chừa chỗ cho nút Đăng nhập và nút menu
+        <Box component="span" sx={{ "@media (max-width: 359px)": { display: "none" } }}>
           Phòng khám
           <br />
           Mây Xanh
-        </span>
+        </Box>
       )}
     </Box>
   );

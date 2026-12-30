@@ -7,13 +7,17 @@ import { CLINIC } from "../constants";
 import { useAuth } from "../context/AuthContext";
 import { colors } from "../theme";
 import { AccountMenu } from "./AccountMenu";
+import { MainNav } from "./MainNav";
 
 // Khung trang của khách và bệnh nhân: đầu trang, nội dung (Outlet), chân trang.
-// Các mục Tìm bác sĩ, Lịch hẹn... làm tới bước nào thì thêm vào đầu trang bước đó.
+// Menu nằm ở MainNav.tsx.
 export function PatientLayout() {
   const { status, user } = useAuth();
-  // Đang ở trang đăng nhập mà bấm Đăng ký trên này thì vẫn nhớ trang cần quay lại
-  const { state } = useLocation();
+  // Nhớ trang đang xem, đăng nhập xong thì quay lại (xem GuestOnly).
+  // Đang ở sẵn trang đăng nhập hay đăng ký thì giữ trang đã nhớ từ trước
+  const location = useLocation();
+  const isGuestPage = location.pathname === "/login" || location.pathname === "/register";
+  const state = isGuestPage ? location.state : { from: location.pathname + location.search };
 
   return (
     // Cột cao bằng màn hình, nội dung ngắn thì chân trang vẫn nằm ở đáy
@@ -43,6 +47,8 @@ export function PatientLayout() {
           >
             <Logo />
           </MuiLink>
+
+          <MainNav />
 
           {/* Đang hỏi server thì để trống, khỏi hiện nút Đăng nhập rồi giật qua tên người dùng */}
           {status !== "loading" &&

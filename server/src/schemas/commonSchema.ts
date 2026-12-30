@@ -25,3 +25,32 @@ export const idSchema = yup
   .min(1, "Mã không hợp lệ")
   .max(2147483647, "Mã không hợp lệ")
   .required("Thiếu mã");
+
+// Hai ô phân trang ?page=1&limit=10, không gửi thì lấy trang đầu, 10 dòng.
+// Dùng: yup.object({ ...pageFields, specialtyId: ... })
+export const pageFields = {
+  page: yup
+    .number()
+    .typeError("Số trang không hợp lệ")
+    .integer("Số trang không hợp lệ")
+    .min(1, "Số trang không hợp lệ")
+    .max(100000, "Số trang không hợp lệ")
+    .default(1),
+  limit: yup
+    .number()
+    .typeError("Số dòng mỗi trang không hợp lệ")
+    .integer("Số dòng mỗi trang không hợp lệ")
+    .min(1, "Số dòng mỗi trang không hợp lệ")
+    .max(50, "Mỗi trang tối đa 50 dòng") // không cho lấy hết một lần, database nhiều dòng sẽ chậm
+    .default(10),
+};
+
+// Ẩn hoặc hiện lại: { "isActive": false }
+export const statusSchema = yup.object({
+  isActive: yup.boolean().required("Thiếu trạng thái"),
+});
+
+// Dùng cho PATCH: phải gửi ít nhất một ô, không thì báo lỗi
+export const hasAnyValue = (value: object) => Object.values(value).some((v) => v !== undefined);
+
+export type StatusInput = yup.InferType<typeof statusSchema>;

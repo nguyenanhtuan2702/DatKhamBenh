@@ -4,6 +4,10 @@ import { AdminLayout } from "../layouts/AdminLayout";
 import { DoctorLayout } from "../layouts/DoctorLayout";
 import { PatientLayout } from "../layouts/PatientLayout";
 import { ComingSoonPage } from "../pages/ComingSoonPage";
+import { AdminDoctorsPage } from "../pages/admin/AdminDoctorsPage";
+import { AdminSpecialtiesPage } from "../pages/admin/AdminSpecialtiesPage";
+import { DoctorListPage } from "../pages/DoctorListPage";
+import { DoctorPage } from "../pages/DoctorPage";
 import { HomePage } from "../pages/HomePage";
 import { LoginPage } from "../pages/LoginPage";
 import { ProfilePage } from "../pages/ProfilePage";
@@ -33,6 +37,8 @@ export const router = createBrowserRouter([
         element: <PatientLayout />,
         children: [
           { path: "/", element: <HomePage /> },
+          { path: "/doctors", element: <DoctorListPage /> },
+          { path: "/doctors/:id", element: <DoctorPage /> }, // :id lấy bằng useParams
           {
             element: <GuestOnly />,
             children: [
@@ -77,7 +83,11 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <AdminLayout />,
-            children: [{ path: "/admin", element: <ComingSoonPage title="Lịch hẹn" /> }],
+            children: [
+              { path: "/admin", element: <ComingSoonPage title="Lịch hẹn" /> },
+              { path: "/admin/doctors", element: <AdminDoctorsPage /> },
+              { path: "/admin/specialties", element: <AdminSpecialtiesPage /> },
+            ],
           },
         ],
       },

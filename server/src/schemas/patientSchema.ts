@@ -1,6 +1,6 @@
 import * as yup from "yup";
 import { getTodayInVietnam, isRealDate } from "../utils/date.js";
-import { textSchema } from "./commonSchema.js";
+import { hasAnyValue, textSchema } from "./commonSchema.js";
 
 // Ba ô của hồ sơ bệnh nhân. Đăng ký và sửa hồ sơ dùng chung nên để riêng ra.
 // Câu báo lỗi giống các trang trong docs/prototype.
@@ -36,9 +36,7 @@ export const patientFields = {
 export const updatePatientSchema = yup
   .object(patientFields)
   .partial()
-  .test("co-du-lieu", "Bạn chưa gửi thông tin nào để sửa", (value) =>
-    Object.values(value).some((item) => item !== undefined),
-  );
+  .test("co-du-lieu", "Bạn chưa gửi thông tin nào để sửa", hasAnyValue);
 
 // Lấy kiểu TypeScript thẳng từ luật ở trên, khỏi phải viết lại lần nữa
 export type UpdatePatientInput = yup.InferType<typeof updatePatientSchema>;

@@ -1,4 +1,5 @@
-import { Alert, Box, Button, Container, List, ListItem, ListItemText, Typography } from "@mui/material";
+import ArrowIcon from "@mui/icons-material/ChevronRight";
+import { Alert, Box, Button, Container, List, ListItem, ListItemButton, ListItemText, Typography } from "@mui/material";
 import { Link } from "react-router";
 import heroImage from "../assets/home-hero.svg";
 import { ErrorBox } from "../components/ErrorBox";
@@ -36,16 +37,16 @@ export function HomePage() {
             <Typography sx={{ fontSize: { xs: 18, md: 20 }, my: 2.5, maxWidth: "44ch" }}>
               Chọn bác sĩ, xem ca còn trống và giữ chỗ ngay trên web. Đến đúng giờ là được khám.
             </Typography>
-            {status !== "loading" && (
-              <Button
-                component={Link}
-                to={user ? "/profile" : "/register"}
-                variant="contained"
-                sx={{ mb: { sm: 3 } }}
-              >
-                {user ? "Xem hồ sơ của tôi" : "Tạo tài khoản"}
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.75, mb: { sm: 3 } }}>
+              <Button component={Link} to="/doctors" variant="contained">
+                Tìm bác sĩ
               </Button>
-            )}
+              {status === "ready" && !user && (
+                <Button component={Link} to="/register" variant="outlined" sx={{ bgcolor: "#fff" }}>
+                  Tạo tài khoản
+                </Button>
+              )}
+            </Box>
           </Box>
           {/* alt rỗng: hình chỉ để trang trí, trình đọc màn hình bỏ qua */}
           <Box
@@ -57,8 +58,16 @@ export function HomePage() {
         </Container>
       </Box>
 
-      <Container component="section" sx={{ py: { xs: 6, md: 9 } }}>
-        <Typography variant="h2">Các chuyên khoa</Typography>
+      {/* id: bấm Chuyên khoa trên menu thì cuộn tới đây. scrollMarginTop: chừa chỗ cho đầu trang */}
+      <Container
+        component="section"
+        id="specialties"
+        sx={{ py: { xs: 6, md: 9 }, scrollMarginTop: 60 }}
+      >
+        <Typography variant="h2">Bạn cần khám khoa nào?</Typography>
+        <Typography color="textSecondary" sx={{ mt: 1 }}>
+          Chọn chuyên khoa để xem bác sĩ.
+        </Typography>
         <SpecialtyList />
       </Container>
     </>
@@ -80,14 +89,21 @@ function SpecialtyList() {
   }
 
   return (
-    <List sx={{ mt: 2, borderTop: 1, borderColor: "divider" }}>
+    <List disablePadding sx={{ mt: 3, borderTop: 1, borderColor: "divider" }}>
       {specialties.map((item) => (
-        <ListItem key={item.id} divider disableGutters sx={{ py: 1.5 }}>
-          <ListItemText
-            primary={item.name}
-            secondary={item.description}
-            slotProps={{ primary: { sx: { fontWeight: 700 } }, secondary: { variant: "body2" } }}
-          />
+        <ListItem key={item.id} divider disablePadding>
+          <ListItemButton
+            component={Link}
+            to={`/doctors?specialtyId=${item.id}`}
+            sx={{ py: 1.5, px: 1.5 }}
+          >
+            <ListItemText
+              primary={item.name}
+              secondary={item.description}
+              slotProps={{ primary: { sx: { fontWeight: 700 } }, secondary: { variant: "body2" } }}
+            />
+            <ArrowIcon color="primary" />
+          </ListItemButton>
         </ListItem>
       ))}
     </List>

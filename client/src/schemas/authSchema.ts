@@ -14,8 +14,8 @@ export const loginSchema = yup.object({
   password: yup.string().required("Bạn chưa nhập mật khẩu"),
 });
 
-export const registerSchema = yup.object({
-  ...patientFields,
+// Email và mật khẩu của tài khoản mới: bệnh nhân đăng ký, hoặc admin thêm bác sĩ
+export const newAccountFields = {
   email,
   password: yup
     .string()
@@ -23,7 +23,9 @@ export const registerSchema = yup.object({
     .min(8, "Mật khẩu cần ít nhất 8 ký tự")
     // Server băm bằng bcrypt, chỉ đọc được 72 byte đầu
     .test("toi-da-72-byte", "Mật khẩu quá dài", (v) => new TextEncoder().encode(v).length <= 72),
-});
+};
+
+export const registerSchema = yup.object({ ...patientFields, ...newAccountFields });
 
 export type LoginForm = yup.InferType<typeof loginSchema>;
 export type RegisterForm = yup.InferType<typeof registerSchema>;

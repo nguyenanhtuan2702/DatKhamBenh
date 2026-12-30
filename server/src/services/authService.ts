@@ -7,8 +7,8 @@ import { getProp } from "../utils/getProp.js";
 import { checkPassword, hashPassword } from "../utils/password.js";
 import { createTokens, hashToken, verifyRefreshToken } from "../utils/token.js";
 
-// Lỗi email trùng, dùng ở hai chỗ trong hàm register
-function emailUsedError() {
+// Lỗi email trùng, dùng khi đăng ký và khi admin thêm bác sĩ
+export function emailUsedError() {
   return new AppError(409, "Email này đã được dùng", [
     { field: "email", message: "Email này đã được dùng" },
   ]);

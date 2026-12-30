@@ -3,6 +3,7 @@ import { Box, Button, Menu, MenuItem } from "@mui/material";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { HOME_BY_ROLE } from "../constants";
 import type { User } from "../types/auth";
 
 // Nút có tên người dùng ở góc phải, bấm vào thì mở menu
@@ -32,13 +33,20 @@ export function AccountMenu({ user }: { user: User }) {
         aria-label={`Tài khoản của ${user.fullName}`}
         aria-haspopup="menu"
         aria-expanded={anchor !== null}
-        sx={{ color: "text.primary", borderColor: "divider", minWidth: 0 }}
+        sx={{
+          color: "text.primary",
+          borderColor: "divider",
+          minWidth: 0,
+          px: { xs: 1.5, sm: 2.25 },
+          "& .MuiButton-startIcon": { m: { xs: 0, sm: "0 8px 0 -4px" } },
+        }}
       >
         {/* Tên dài thì cắt bớt bằng dấu ... */}
         <Box
           component="span"
           sx={{
-            maxWidth: { xs: 110, sm: 220 },
+            display: { xs: "none", sm: "block" }, // điện thoại chỉ để hình người cho vừa
+            maxWidth: 220,
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -55,9 +63,16 @@ export function AccountMenu({ user }: { user: User }) {
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         slotProps={{ paper: { sx: { mt: 1, width: 230 } } }}
       >
-        <MenuItem component={Link} to="/profile" onClick={close} sx={{ py: 1.5 }}>
-          Hồ sơ cá nhân
-        </MenuItem>
+        {user.role === "PATIENT" ? (
+          <MenuItem component={Link} to="/profile" onClick={close} sx={{ py: 1.5 }}>
+            Hồ sơ cá nhân
+          </MenuItem>
+        ) : (
+          // Bác sĩ, admin cũng xem được trang tìm bác sĩ, bấm đây để về chỗ làm việc
+          <MenuItem component={Link} to={HOME_BY_ROLE[user.role]} onClick={close} sx={{ py: 1.5 }}>
+            Trang làm việc
+          </MenuItem>
+        )}
         <MenuItem onClick={handleLogout} sx={{ py: 1.5 }}>
           Đăng xuất
         </MenuItem>

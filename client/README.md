@@ -49,11 +49,15 @@ Trang lấy dữ liệu theo thứ tự: `pages` → `services` → `api/axiosCl
 | Địa chỉ | Trang | Ai vào được |
 |---|---|---|
 | `/` | Trang chủ | Ai cũng được |
+| `/doctors` | Tìm bác sĩ, lọc theo khoa | Ai cũng được |
+| `/doctors/:id` | Hồ sơ bác sĩ | Ai cũng được |
 | `/login`, `/register` | Đăng nhập, đăng ký | Chưa đăng nhập |
 | `/profile` | Hồ sơ cá nhân | Bệnh nhân |
 | `/staff/login` | Đăng nhập nhân viên | Chưa đăng nhập |
 | `/doctor` | Lịch khám (đang làm) | Bác sĩ |
 | `/admin` | Lịch hẹn (đang làm) | Admin |
+| `/admin/doctors` | Quản lý bác sĩ | Admin |
+| `/admin/specialties` | Quản lý chuyên khoa | Admin |
 
 Chưa đăng nhập mà mở `/profile` thì qua trang đăng nhập, đăng nhập xong tự quay lại.
 
@@ -70,5 +74,8 @@ Muốn thử: đăng nhập, mở DevTools → Application → Local Storage, s�
 ## Viết thêm trang
 
 - Lấy dữ liệu thì dùng `useFetch`, nhớ đủ bốn lúc: đang tải, lỗi, không có gì, có dữ liệu. Xem mẫu ở `HomePage.tsx`.
+- Danh sách nhiều trang thì thêm `Pager`. Xem mẫu ở `DoctorListPage.tsx`.
+- Trang quản lý có danh sách bên trái, chi tiết bên phải thì dùng `ListDetail`. Xem mẫu ở `AdminDoctorsPage.tsx`.
+- Trước khi xóa hay ẩn thì hỏi lại bằng `ConfirmDialog`.
 - Form thì dùng `FormField` và một schema trong `schemas/`. Xem mẫu ở `ProfilePage.tsx`.
 - Trang mới thì thêm vào `routes/router.tsx`, đặt trong `RequireRole` đúng vai trò.

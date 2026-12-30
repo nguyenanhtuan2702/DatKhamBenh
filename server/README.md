@@ -52,6 +52,38 @@ Ba API cuối phải kèm access token. Trong Postman: đăng nhập, chép `acc
 
 Access token sống 15 phút, refresh token sống 7 ngày và chỉ dùng được một lần. Mỗi tài khoản chỉ giữ một refresh token, nên đăng nhập ở máy khác thì máy cũ phải đăng nhập lại sau tối đa 15 phút.
 
+## API bác sĩ và chuyên khoa
+
+Ai cũng gọi được, chỉ trả về bác sĩ và khoa đang hoạt động:
+
+| API | Dùng để |
+|---|---|
+| `GET /specialties` | Danh sách chuyên khoa |
+| `GET /doctors?specialtyId=2&page=1&limit=10` | Danh sách bác sĩ, ba ô sau dấu `?` không bắt buộc |
+| `GET /doctors/:id` | Hồ sơ một bác sĩ |
+
+Chỉ admin gọi được, thấy cả bác sĩ và khoa đang ẩn:
+
+| API | Body |
+|---|---|
+| `GET /admin/doctors?page=1&limit=10` | |
+| `GET /admin/doctors/:id` | |
+| `POST /admin/doctors` | `fullName`, `specialtyId`, `experience`, `bio`, `email`, `password` |
+| `PATCH /admin/doctors/:id` | `fullName`, `specialtyId`, `experience`, `bio`, gửi ô nào sửa ô đó |
+| `PATCH /admin/doctors/:id/status` | `isActive`: `false` là ẩn, `true` là hiện lại |
+| `DELETE /admin/doctors/:id` | |
+| `GET /admin/specialties` | |
+| `POST /admin/specialties` | `name`, `description` |
+| `PATCH /admin/specialties/:id` | `name`, `description`, gửi ô nào sửa ô đó |
+| `PATCH /admin/specialties/:id/status` | `isActive` |
+| `DELETE /admin/specialties/:id` | |
+
+`bio` và `description` để trống được. `:id` ở `/doctors` là mã bác sĩ, không phải mã tài khoản.
+
+- Bác sĩ còn lịch sắp tới thì không ẩn được. Đã từng có lịch thì không xóa được, chỉ ẩn được.
+- Chuyên khoa đang có bác sĩ thì không xóa được, chỉ ẩn được. Ẩn khoa thì bác sĩ trong khoa vẫn còn.
+- Danh sách có phân trang thì kết quả kèm `meta`: tổng số dòng, đang ở trang mấy, có mấy trang. Mỗi trang tối đa 50 dòng.
+
 ## Dữ liệu mẫu
 
 ```bash
