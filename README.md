@@ -36,7 +36,7 @@ Chỉ dùng những thứ đã học trong khóa và đề bài yêu cầu. Data
 - Git, GitHub
 - Postman để test API
 - Docker
-- Client deploy lên Vercel; server và database lên Render
+- Client deploy lên Vercel, server lên Render, database lên Neon (PostgreSQL). Cách làm ở `docs/Deploy.md`
 - Gợi ý chuyên khoa: server gọi API của Gemini hoặc Claude bằng Axios
 
 ## Chức năng
