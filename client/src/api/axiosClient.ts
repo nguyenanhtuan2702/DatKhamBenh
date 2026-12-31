@@ -30,7 +30,11 @@ axiosClient.interceptors.request.use((config) => {
 
 // Gọi server đổi token, trả về access token mới.
 // Dùng axios thường chứ không dùng axiosClient, để lỗi ở đây không quay lại gọi làm mới lần nữa.
-async function requestNewTokens(): Promise<string> {
+async function requestNewTokens(oldAccessToken: string | null): Promise<string> {
+  // Access token khác cái cũ: lúc mình xếp hàng thì tab trước đã đổi xong, dùng luôn, khỏi hỏi server
+  const accessToken = getAccessToken();
+  if (accessToken && accessToken !== oldAccessToken) return accessToken;
+
   const refreshToken = getRefreshToken();
   try {
     const res = await axios.post<ApiSuccess<Tokens>>(
@@ -45,16 +49,25 @@ async function requestNewTokens(): Promise<string> {
     const status = isAxiosError(error) ? error.response?.status : undefined;
     if (status !== 400 && status !== 401) throw error;
 
-    // Server không nhận token này. Có thể tab khác vừa đổi trước mình một chút,
-    // chờ nửa giây rồi xem trong localStorage có cặp mới chưa
+    // Server không nhận token này. Có thể tab khác đã đổi xong nhưng localStorage của tab này
+    // chưa kịp thấy. Chờ nửa giây, thấy refresh token đã khác thì làm lại từ đầu với cặp mới
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const accessToken = getAccessToken();
-    if (accessToken && getRefreshToken() !== refreshToken) return accessToken;
+    const newRefreshToken = getRefreshToken();
+    if (newRefreshToken && newRefreshToken !== refreshToken) return requestNewTokens(oldAccessToken);
 
     clearTokens();
     handleSessionExpired();
     throw error;
   }
+}
+
+// Các tab xếp hàng, mỗi lúc chỉ một tab được đổi token (Web Locks, có sẵn trong trình duyệt).
+// Không xếp hàng thì hai tab gửi cùng một refresh token: tab tới sau bị từ chối, mạng chậm thì
+// nó không thấy cặp mới kịp, tưởng hết phiên rồi đăng xuất luôn cả hai tab.
+function waitTurn(work: () => Promise<string>): Promise<string> {
+  // Trình duyệt chỉ cho dùng khóa ở https và localhost. Mở bằng địa chỉ khác thì chạy thẳng
+  if (!("locks" in navigator)) return work();
+  return navigator.locks.request("refresh-token", work);
 }
 
 // Lần làm mới đang chạy, không có thì là null.
@@ -63,7 +76,8 @@ async function requestNewTokens(): Promise<string> {
 let refreshing: Promise<string> | null = null;
 
 function refreshAccessToken(): Promise<string> {
-  refreshing ??= requestNewTokens().finally(() => {
+  const oldAccessToken = getAccessToken(); // đọc trước khi xếp hàng, để biết lúc chờ có ai đổi chưa
+  refreshing ??= waitTurn(() => requestNewTokens(oldAccessToken)).finally(() => {
     refreshing = null; // xong rồi thì để trống cho lần sau
   });
   return refreshing;

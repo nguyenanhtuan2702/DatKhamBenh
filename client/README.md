@@ -63,7 +63,7 @@ Chưa đăng nhập mà mở `/profile` thì qua trang đăng nhập, đăng nh�
 
 ## Token
 
-Hai token cất trong `localStorage`. Access token hết hạn thì `axiosClient` tự xin cái mới rồi gửi lại request, người dùng không phải làm gì, đang điền form cũng không mất chữ. Nhiều request cùng hết hạn thì chỉ xin một lần.
+Hai token cất trong `localStorage`. Access token hết hạn thì `axiosClient` tự xin cái mới rồi gửi lại request, người dùng không phải làm gì, đang điền form cũng không mất chữ. Nhiều request cùng hết hạn thì chỉ xin một lần. Mở nhiều tab thì các tab xếp hàng, tab đầu xin xong các tab sau dùng chung token mới.
 
 Mất mạng thì vẫn giữ đăng nhập. Chỉ khi server không nhận refresh token nữa mới phải đăng nhập lại.
 
